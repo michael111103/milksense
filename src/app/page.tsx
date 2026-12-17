@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Drop, Logo } from "@/components/brand";
-import { Glow } from "@/components/landing/Glow";
 import { Arrow, Nav } from "@/components/landing/Nav";
 import { Stage } from "@/components/landing/Stage";
 import { Reveal } from "@/components/Reveal";
@@ -187,86 +186,21 @@ export default function Home() {
             <h2 className={`${H2} text-white`}>Satu hasil yang jelas, dan setiap bagiannya bisa langsung dipakai</h2>
           </Reveal>
 
-          <Glow className="relative mt-14 grid gap-4 md:grid-cols-6">
-            {/* faktor */}
-            <Tile className="md:col-span-4" title="Kemungkinan penyebab, diurutkan" sub="Yang paling berpengaruh di atas, lengkap dengan penjelasannya.">
-              <div className="space-y-3 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
-                {[
-                  ["Frekuensi pumping belum optimal", 0.88],
-                  ["Ukuran corong kurang pas", 0.62],
-                  ["Obat yang sedang diminum", 0.38],
-                ].map(([t, w], i) => (
-                  <div key={t as string}>
-                    <div className="flex justify-between text-[14px]"><span>{t}</span><span className="text-white/50">#{i + 1}</span></div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                      <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[#F28B78] to-[#F7A8C0]" style={{ ["--w" as string]: w, transitionDelay: `${i * 150 + 200}ms` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Tile>
-            {/* safety */}
-            <Tile className="md:col-span-2" title="Cek keamanan dulu" sub="Ada tanda bahaya? Mama langsung diarahkan ke tenaga kesehatan.">
-              <div className="grid h-[132px] place-items-center rounded-2xl bg-white/[0.04] ring-1 ring-white/10">
-                <div className="relative grid h-16 w-16 place-items-center">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-[#9FD3B0]/30 [animation-duration:2.2s]" />
-                  <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[#9FD3B0]/20 text-[24px] text-[#B8EBC8]">✓</span>
-                </div>
-              </div>
-            </Tile>
-            {/* booster */}
-            <Tile className="md:col-span-3" title="Bahan aktif yang aman untuk Mama" sub="Tingkat bukti, kelebihan, keterbatasan, dan efek sampingnya.">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between rounded-2xl bg-white/[0.06] px-4 py-3 ring-1 ring-white/10">
-                  <span><span className="block text-[15px] font-medium">Daun kelor</span><span className="text-[12.5px] text-white/50">Moringa oleifera</span></span>
-                  <span className="rounded-full bg-[#9FD3B0]/20 px-2.5 py-1 text-[12px] text-[#B8EBC8]">Bukti rendah–sedang</span>
-                </div>
-                <div className="flex items-center justify-between rounded-2xl px-4 py-3 ring-1 ring-white/10">
-                  <span><span className="block text-[15px] font-medium text-white/50 line-through decoration-[#F28B78]">Fenugreek</span><span className="text-[12.5px] text-white/50">Tidak sesuai: riwayat alergi</span></span>
-                  <span className="rounded-full bg-[#F28B78]/15 px-2.5 py-1 text-[12px] text-[#F7B3A6]">Dikeluarkan</span>
-                </div>
-              </div>
-            </Tile>
-            {/* action plan */}
-            <Tile className="md:col-span-3" title="Langkah yang bisa Mama mulai" sub="Konkret, berurutan, dan realistis untuk hari Mama.">
-              <ol className="space-y-2.5">
-                {["Pumping 8–12 kali per 24 jam, satu sesi malam", "Ukur puting, sesuaikan corong pompa", "Diskusikan obat dengan dokter"].map((t, i) => (
-                  <li key={t} className="flex items-start gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 text-[14.5px] ring-1 ring-white/10">
-                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md text-[11px] ${i === 0 ? "bg-[#F28B78] text-[#221B27]" : "ring-1 ring-white/30"}`}>{i === 0 ? "✓" : ""}</span>
-                    {t}
-                  </li>
-                ))}
-              </ol>
-            </Tile>
-            {/* produk */}
-            <Tile className="md:col-span-2" title="Produk yang terverifikasi" sub="Status BPOM atau izin negara asal, dicek tim forMama.">
-              <div className="flex gap-2">
-                {["BPOM", "Komposisi", "Label"].map((t) => (
-                  <span key={t} className="flex-1 rounded-xl bg-white/[0.06] py-3 text-center text-[13px] ring-1 ring-white/10">{t}</span>
-                ))}
-              </div>
-            </Tile>
-            {/* pdf */}
-            <Tile className="md:col-span-2" title="Laporan PDF" sub="Bisa dibawa saat konsultasi dengan konselor laktasi.">
-              <div className="relative h-[72px]">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="absolute left-1/2 top-0 h-[72px] w-[56px] rounded-lg bg-white/90 shadow-lg" style={{ transform: `translateX(${-28 + (i - 1) * 22}px) rotate(${(i - 1) * 8}deg)`, opacity: 0.55 + i * 0.2 }}>
-                    <span className="m-2 block h-1 w-6 rounded bg-coral/70" />
-                    <span className="mx-2 block h-1 w-9 rounded bg-ink/15" />
-                    <span className="mx-2 mt-1 block h-1 w-7 rounded bg-ink/15" />
-                  </span>
-                ))}
-              </div>
-            </Tile>
-            {/* rujukan */}
-            <Tile className="md:col-span-2" title="Rujukan bila perlu" sub="Konselor laktasi forMama di klinik, online, atau home care.">
-              <a href={WA} target="_blank" rel="noreferrer" className="arrow-btn inline-flex h-11 items-center gap-2 self-start rounded-full bg-white px-5 text-[14.5px] font-medium text-ink">Konsultasi <Arrow /></a>
-            </Tile>
-          </Glow>
+          <div className="relative mx-auto mt-14 grid max-w-[1040px] gap-4 md:grid-cols-2">
+            <ShotTile title="Pertanyaan yang menyesuaikan Mama" sub="Cara menyusui menentukan pertanyaan berikutnya. Tersimpan otomatis." phone src="/shots/phone.webp" alt="Tampilan kartu pertanyaan MilkSense di HP" />
+            <ShotTile title="Kemungkinan penyebab, diurutkan" sub="Yang paling berpengaruh di atas, lengkap dengan penjelasannya." src="/shots/faktor.webp" alt="Bagian kemungkinan penyebab di laporan MilkSense" />
+            <ShotTile title="Ringkasan yang langsung dipahami" sub="Diawali cek keamanan. Bila ada tanda bahaya, Mama diarahkan ke tenaga kesehatan." src="/shots/ringkasan.webp" alt="Ringkasan hasil MilkSense dengan kelengkapan data dan tahapan Mama" />
+            <ShotTile title="Pola menyusu & pumping" sub="Frekuensi Mama dibandingkan dengan anjuran 8–12 kali sehari." src="/shots/pola.webp" alt="Chart pola pumping di laporan MilkSense" />
+            <ShotTile title="Bahan aktif yang aman untuk Mama" sub="Tingkat bukti, kelebihan, keterbatasan, dan kapan harus berhenti." src="/shots/booster.webp" alt="Kartu bahan aktif ASI booster di laporan MilkSense" />
+            <ShotTile title="Rencana 7 hari" sub="Langkah harian yang konkret, lalu evaluasi di hari ke-7." src="/shots/tujuh.webp" alt="Rencana 7 hari di laporan MilkSense" />
+          </div>
 
           <div className="relative mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/cek" className="arrow-btn inline-flex h-[52px] items-center gap-2.5 rounded-full bg-white px-7 text-[16px] font-medium text-ink transition hover:-translate-y-0.5">
-              Lihat hasil untuk Mama <Arrow />
+            <Link href="/cek" className="arrow-btn inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-white px-7 text-[16px] font-medium text-ink transition hover:-translate-y-0.5 sm:w-auto">
+              Mulai Milk Check <Arrow />
+            </Link>
+            <Link href="/contoh" className="arrow-btn inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-white/40 px-7 text-[16px] font-medium text-white transition hover:border-white sm:w-auto">
+              Lihat contoh hasil lengkap <Arrow />
             </Link>
           </div>
         </div>
@@ -420,14 +354,25 @@ export default function Home() {
   );
 }
 
-function Tile({ title, sub, className = "", children }: { title: string; sub: string; className?: string; children: React.ReactNode }) {
+function ShotTile({ title, sub, src, alt, phone = false }: { title: string; sub: string; src: string; alt: string; phone?: boolean }) {
   return (
-    <Reveal className={`glow-card flex flex-col justify-between gap-6 rounded-[24px] bg-white/[0.05] p-6 ring-1 ring-white/10 ${className}`}>
-      <div>
-        <h3 className="font-sans text-[19px] font-medium tracking-[-0.015em]">{title}</h3>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed text-white/60">{sub}</p>
+    <Reveal className="flex flex-col overflow-hidden rounded-[26px] bg-[#2B2330] ring-1 ring-white/[0.07]">
+      <div className="p-6 pb-0 md:p-8 md:pb-0">
+        <h3 className="font-sans text-[21px] font-medium tracking-[-0.015em] md:text-[24px]">{title}</h3>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-white/60">{sub}</p>
       </div>
-      {children}
+      <div className="relative mt-6 h-[250px] overflow-hidden md:h-[300px]">
+        {phone ? (
+          <div className="mx-auto w-[210px] rounded-[34px] bg-[#120E15] p-[7px] ring-1 ring-white/10 md:w-[230px]">
+            <img src={src} alt={alt} width={600} height={1200} loading="lazy" className="block w-full rounded-[28px]" />
+          </div>
+        ) : (
+          <div className="ml-6 h-full overflow-hidden rounded-tl-2xl bg-white pl-5 pt-5 md:ml-8 md:pl-6 md:pt-6">
+            <img src={src} alt={alt} width={1000} height={640} loading="lazy" className="block w-[520px] max-w-none md:w-[560px]" />
+          </div>
+        )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#2B2330]" />
+      </div>
     </Reveal>
   );
 }
