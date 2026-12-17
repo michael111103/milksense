@@ -67,18 +67,20 @@ export default function Home() {
               Lihat contoh hasil
             </a>
           </div>
-          <div className="rise mt-8 flex flex-col items-center gap-2.5" style={{ animationDelay: "240ms" }}>
-            <span className="flex -space-x-3">
+          <div className="rise mt-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row sm:items-start sm:gap-3.5" style={{ animationDelay: "240ms" }}>
+            <span className="flex shrink-0 -space-x-3">
               {[1, 2, 3, 4, 5].map((n) => (
-                <img key={n} src={`/avatars/${n}.webp`} alt="" width={96} height={96} className="h-11 w-11 rounded-full object-cover ring-[3px] ring-milk" />
+                <img key={n} src={`/avatars/${n}.webp`} alt="" width={96} height={96} className="h-12 w-12 rounded-full object-cover ring-[3px] ring-milk" />
               ))}
             </span>
-            <span className="flex gap-0.5 text-[#F2B43C]" aria-label="Bintang 5">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <svg key={n} viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden><path d="m10 1.8 2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8L10 1.8Z" /></svg>
-              ))}
+            <span className="flex flex-col items-center sm:h-12 sm:items-start sm:justify-between sm:pt-0.5">
+              <span className="flex gap-0.5 text-[#F2B43C]" aria-label="Bintang 5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <svg key={n} viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden><path d="m10 1.8 2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8L10 1.8Z" /></svg>
+                ))}
+              </span>
+              <span className="mt-1 text-[15px] font-medium leading-tight sm:mt-0"><span className="sm:hidden">1.000+ Mama sudah didampingi forMama</span><span className="hidden sm:inline">1.000+ Mama sudah didampingi konselor laktasi forMama</span></span>
             </span>
-            <p className="text-[15px] font-medium">Dirancang untuk Mama Indonesia bersama konselor laktasi forMama</p>
           </div>
         </div>
 
