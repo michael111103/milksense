@@ -85,3 +85,7 @@ details[open] .chev { transform: rotate(45deg); }
   .draw { stroke-dashoffset: 0; }
   .bar-fill { transform: scaleX(var(--w,1)); transition: none; }
 }
+
+.sheet-up { animation: sheetUp .42s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes sheetUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sheet-up { animation: none; } }

@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { Disclaimer, Drop, Logo, PrototypeNote } from "@/components/brand";
 import { QUESTIONS } from "@/lib/bank";
 import { evaluate, type Result } from "@/lib/engine";
-import { clearSession, loadSession, type Session } from "@/lib/store";
+import { clearSession, loadSession, paidTier, type Session } from "@/lib/store";
+import { triage } from "@/lib/engine";
 import { tierName } from "@/lib/tiers";
 
 /** Langkah action plan per faktor (template klinis contoh, dipakai juga sebagai fallback bila AI gagal). */
@@ -30,8 +31,11 @@ export default function Hasil() {
   useEffect(() => {
     const cur = loadSession();
     if (!cur?.consent) return router.replace("/cek");
-    setS(cur);
-    setR(evaluate(cur.answers, cur.tier));
+    // hasil hanya dibuka sampai paket yang sudah dibayar; arahan tanda bahaya selalu terbuka
+    if (triage(cur.answers).level === "ok" && !cur.email) return router.replace("/cek");
+    const t = paidTier(cur);
+    setS({ ...cur, tier: t });
+    setR(evaluate(cur.answers, t));
   }, [router]);
 
   if (!s || !r) return <div className="min-h-[100svh]" />;

@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { Drop, Logo, PrototypeNote } from "@/components/brand";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Logo, PrototypeNote } from "@/components/brand";
 import { activeQuestions, MODULE_LABEL, type Answers, type Question } from "@/lib/bank";
+import { isEmail, suggestEmail } from "@/lib/email";
 import { triage } from "@/lib/engine";
-import { emptySession, loadSession, saveSession, type Session } from "@/lib/store";
-import { tierName } from "@/lib/tiers";
+import { clearSession, emptySession, loadSession, saveSession, type Session } from "@/lib/store";
+import { rupiah, tierName, TIERS } from "@/lib/tiers";
+
+type Card = { kind: "q"; q: Question } | { kind: "email" } | { kind: "review" };
 
 export function Flow() {
   const router = useRouter();
   const [s, setS] = useState<Session | null>(null);
   const [resumed, setResumed] = useState(false);
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
     const old = loadSession();
@@ -22,78 +26,452 @@ export function Flow() {
     } else setS(emptySession());
   }, []);
 
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 3200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   const list = useMemo(() => (s ? activeQuestions(s.tier, s.answers) : []), [s]);
-  // step < 0 = lanjut ke pertanyaan pertama yang belum dijawab (save/resume & setelah upgrade,
-  // jawaban lama dipakai lagi); step >= 0 = posisi saat Mama menekan "Kembali"
-  const firstOpen = s ? list.findIndex((x) => s.answers[x.id] === undefined) : 0;
-  const idx = !s ? 0 : s.step >= 0 ? Math.min(s.step, list.length) : firstOpen < 0 ? list.length : firstOpen;
-  const q: Question | undefined = list[idx];
+  // Kartu: pertanyaan paket → email → cek terakhir. Email & review baru muncul setelah Mama memilih paket.
+  const cards: Card[] = useMemo(() => {
+    const c: Card[] = list.map((q) => ({ kind: "q", q }));
+    if (s?.planChosen) c.push({ kind: "email" }, { kind: "review" });
+    return c;
+  }, [list, s?.planChosen]);
+
+  const isDone = (c: Card) => (!s ? false : c.kind === "q" ? s.answers[c.q.id] !== undefined : c.kind === "email" ? isEmail(s.email ?? "") : false);
+  // step < 0 = kartu pertama yang belum selesai (save/resume & setelah upgrade); step >= 0 = Mama berpindah sendiri
+  const firstOpen = cards.findIndex((c) => !isDone(c));
+  const idx = !s ? 0 : s.step >= 0 ? Math.min(s.step, cards.length) : firstOpen < 0 ? cards.length : firstOpen;
+  const card = cards[idx];
 
   function update(next: Session) {
     setS(next);
     saveSession(next);
   }
 
-  // selesai menjawab semua pertanyaan untuk paket ini
+  // pertanyaan gratis selesai → pilih paket
   useEffect(() => {
-    if (!s || !s.consent || q) return;
-    router.replace(s.tier === "free" ? "/paket" : "/hasil");
-  }, [s, q, router]);
+    if (!s || !s.consent || card) return;
+    router.replace("/paket");
+  }, [s, card, router]);
 
   if (!s) return <div className="min-h-[100svh]" />;
-
   if (!s.consent) return <Consent onAgree={() => update({ ...s, consent: true })} />;
-  if (!q) return <div className="min-h-[100svh]" />;
+  if (!card) return <div className="min-h-[100svh]" />;
 
   const t = triage(s.answers);
   const safetyDone = s.answers.rf_baby && s.answers.rf_mother;
   if (safetyDone && t.level !== "ok") return <SafetyStop level={t.level} reasons={t.reasons} />;
 
-  const progress = (idx + 1) / list.length;
+  const go = (i: number) => update({ ...s, step: i });
+  const label = card.kind === "q" ? MODULE_LABEL[card.q.module] : card.kind === "email" ? "Kirim hasil" : "Cek terakhir";
 
   return (
-    <main className="mx-auto flex min-h-[100svh] max-w-app flex-col px-5 pb-8 pt-5">
+    <main className="mx-auto flex min-h-[100svh] max-w-[720px] flex-col px-5 pb-8 pt-5">
       <div className="flex items-center justify-between">
         <Logo small />
-        <span className="text-[13px] text-ink-soft">{tierName(s.tier)}</span>
-      </div>
-      <div className="mt-6 flex items-center gap-3">
-        <Drop className="h-8 w-7" level={Math.max(0.08, progress)} />
-        <div className="flex-1">
-          <p className="text-[13.5px] text-ink-soft">{MODULE_LABEL[q.module]}</p>
-          <div className="mt-1.5 h-1.5 rounded-full bg-cream">
-            <div className="h-full rounded-full bg-coral transition-all duration-500" style={{ width: `${progress * 100}%` }} />
-          </div>
-        </div>
-        <span className="text-[13px] tabular-nums text-ink-soft">{idx + 1}/{list.length}</span>
+        <button
+          onClick={() => {
+            if (confirm("Mulai ulang dari awal? Semua jawaban akan dihapus.")) {
+              clearSession();
+              setS({ ...emptySession(), consent: true });
+            }
+          }}
+          className="text-[14px] font-medium text-ink-soft hover:text-ink"
+        >
+          Reset ulang
+        </button>
       </div>
 
-      {resumed && idx > 0 && (
-        <p className="mt-4 rounded-2xl bg-sky/60 px-4 py-2.5 text-[14px] text-sky-deep">Melanjutkan jawaban Mama sebelumnya.</p>
+      <Dots cards={cards} idx={idx} isDone={isDone} onPick={go} />
+
+      {resumed && idx > 0 && card.kind === "q" && (
+        <p className="mt-5 rounded-2xl bg-sky/60 px-4 py-2.5 text-[14px] text-sky-deep">Melanjutkan jawaban Mama sebelumnya.</p>
       )}
 
-      <QuestionCard
-        key={q.id}
-        q={q}
-        value={s.answers[q.id]}
-        onAnswer={(v) => {
-          const answers: Answers = { ...s.answers, [q.id]: v };
-          setResumed(false);
-          update({ ...s, answers, step: -1 });
-        }}
-      />
+      <p className="mt-8 flex items-center gap-3 text-[14.5px] font-medium">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#DCEFE6] text-[14px] text-[#2F6A49]">
+          {card.kind === "email" ? "@" : card.kind === "review" ? <Shield /> : idx + 1}
+        </span>
+        {label}
+        <span className="text-ink-soft">· {card.kind === "q" && card.q.tier !== "free" ? tierName(card.q.tier) : card.kind === "q" ? "Wajib diisi" : "Wajib"}</span>
+      </p>
 
-      <div className="mt-auto flex items-center justify-between pt-8">
-        <button
-          onClick={() => update({ ...s, step: Math.max(0, idx - 1) })}
-          className={`text-[15px] text-ink-soft hover:text-ink ${idx === 0 ? "invisible" : ""}`}
-        >
-          ← Kembali
-        </button>
-        <span className="text-[13px] text-ink-soft">Tersimpan otomatis</span>
-      </div>
+      {card.kind === "q" && (
+        <>
+          <QuestionCard
+            key={card.q.id}
+            q={card.q}
+            value={s.answers[card.q.id]}
+            onAnswer={(v) => {
+              const answers: Answers = { ...s.answers, [card.q.id]: v };
+              setResumed(false);
+              update({ ...s, answers, step: -1 });
+            }}
+          />
+          <div className="mt-auto flex items-center justify-between pt-10">
+            <BackBtn hidden={idx === 0} onClick={() => go(Math.max(0, idx - 1))} />
+            <span className="text-[13px] text-ink-soft">Tersimpan otomatis</span>
+          </div>
+        </>
+      )}
+
+      {card.kind === "email" && (
+        <EmailCard
+          key="email"
+          initial={s.email ?? ""}
+          onBack={() => go(idx - 1)}
+          onError={setToast}
+          onNext={(email) => {
+            setToast("");
+            update({ ...s, email, step: -1 });
+          }}
+        />
+      )}
+
+      {card.kind === "review" && (
+        <Review
+          s={s}
+          cards={cards}
+          onEdit={go}
+          onBack={() => go(idx - 1)}
+          onDone={() => {
+            const paidAlready = s.tier === "free" || s.paid.includes(s.tier);
+            if (paidAlready) router.push("/hasil");
+            else router.push("/bayar");
+          }}
+        />
+      )}
+
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+          <div role="alert" className="pop flex w-full max-w-[460px] items-center gap-3 rounded-2xl border border-alert/15 bg-alert-wash px-4 py-3.5 text-[15px] text-alert shadow-[0_20px_40px_-20px_rgba(168,56,43,0.5)]">
+            <Bang /> {toast}
+          </div>
+        </div>
+      )}
     </main>
   );
+}
+
+/* ---------- penanda kartu ---------- */
+function Dots({ cards, idx, isDone, onPick }: { cards: Card[]; idx: number; isDone: (c: Card) => boolean; onPick: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>("[data-cur='1']")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [idx]);
+  // kartu bisa dibuka bila semua sebelumnya sudah selesai
+  const reach = (() => {
+    const f = cards.findIndex((c) => !isDone(c));
+    return f < 0 ? cards.length - 1 : f;
+  })();
+  return (
+    <div className="mt-6">
+      <p className="text-[14px] font-medium">
+        Kartu {Math.min(idx + 1, cards.length)} dari {cards.length}
+      </p>
+      <div ref={ref} className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+        {cards.map((c, i) => {
+          const done = isDone(c);
+          const cur = i === idx;
+          const can = i <= reach && !cur;
+          return (
+            <button
+              key={i}
+              data-cur={cur ? "1" : "0"}
+              disabled={!can}
+              onClick={() => onPick(i)}
+              aria-label={`Kartu ${i + 1}${done ? ", sudah diisi" : ""}`}
+              aria-current={cur ? "step" : undefined}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13.5px] tabular-nums transition ${
+                cur ? "bg-white text-ink ring-2 ring-ink" : done ? "bg-[#DCEFE6] text-[#2F6A49] hover:bg-[#c9e6d7]" : "bg-ink/[0.05] text-ink/35"
+              }`}
+            >
+              {c.kind === "email" ? "@" : c.kind === "review" ? "✓" : i + 1}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- email ---------- */
+function EmailCard({ initial, onNext, onBack, onError }: { initial: string; onNext: (e: string) => void; onBack: () => void; onError: (m: string) => void }) {
+  const [v, setV] = useState(initial);
+  const [err, setErr] = useState("");
+  const [sug, setSug] = useState<string | null>(() => (initial ? suggestEmail(initial) : null));
+  const inp = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setSug(v.trim() ? suggestEmail(v) : null), 350);
+    return () => clearTimeout(t);
+  }, [v]);
+
+  function next() {
+    const e = v.trim();
+    const m = !e ? "Isi email untuk menerima hasil." : !isEmail(e) ? (sug ? `Cek lagi emailnya. Maksud Mama ${sug}?` : "Format email belum benar.") : "";
+    if (m) {
+      setErr(m);
+      onError(`Belum lengkap: ${m}`);
+      inp.current?.focus();
+      return;
+    }
+    onNext(e.toLowerCase());
+  }
+
+  return (
+    <section className="rise mt-4 flex flex-1 flex-col">
+      <h1 className="text-[30px] leading-[1.15] md:text-[40px]">
+        Email untuk menerima hasil <span className="text-coral">*</span>
+      </h1>
+      <div className="mt-8 flex items-end justify-between gap-3">
+        <label htmlFor="email" className="text-[13px] font-medium tracking-[0.04em] text-ink-soft">EMAIL</label>
+        {err && (
+          <span className="pop inline-flex items-center gap-1.5 rounded-full bg-alert-wash px-3 py-1 text-[12.5px] font-medium text-alert">
+            <Bang small /> Wajib diisi
+          </span>
+        )}
+      </div>
+      <input
+        ref={inp}
+        id="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="off"
+        spellCheck={false}
+        value={v}
+        placeholder="nama@gmail.com"
+        onChange={(e) => {
+          setV(e.target.value);
+          if (err) setErr("");
+        }}
+        onKeyDown={(e) => e.key === "Enter" && next()}
+        aria-invalid={!!err}
+        aria-describedby="email-help"
+        className={`mt-2 w-full border-0 border-b-2 bg-transparent px-0 pb-3 pt-2 text-[20px] outline-none transition-colors placeholder:text-ink/30 focus:ring-0 md:text-[22px] ${
+          err ? "border-alert" : "border-ink/15 focus:border-[#3FA58A]"
+        }`}
+      />
+      {sug && (
+        <p className="pop mt-4 text-[15.5px]">
+          Apakah maksud Mama <b className="font-semibold">{sug}</b>?{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setV(sug);
+              setSug(null);
+              setErr("");
+            }}
+            className="ml-1 font-medium text-[#2F7A64] underline underline-offset-4"
+          >
+            Pakai ini
+          </button>
+        </p>
+      )}
+      <p id="email-help" className="mt-4 text-[14px] text-ink-soft">Hasil dan pengingat dikirim ke email ini. Kami tidak mengirim promosi tanpa izin Mama.</p>
+
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-12">
+        <BackBtn onClick={onBack} />
+        {err && <p className="order-last w-full text-center text-[14.5px] text-[#B4532A] sm:order-none sm:w-auto">Belum lengkap: {err}</p>}
+        <NextBtn onClick={next}>Lanjut</NextBtn>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- cek terakhir ---------- */
+function Review({ s, cards, onEdit, onBack, onDone }: { s: Session; cards: Card[]; onEdit: (i: number) => void; onBack: () => void; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const free = s.tier === "free";
+  const paidAlready = free || s.paid.includes(s.tier);
+
+  const fmt = (q: Question) => {
+    const a = s.answers[q.id];
+    const vals = Array.isArray(a) ? a : [a];
+    return vals.map((v) => q.options.find((o) => o.v === v)?.label ?? v).join(", ");
+  };
+
+  return (
+    <section className="rise mt-4 flex flex-1 flex-col">
+      <h1 className="text-[30px] leading-[1.15] text-coral-deep md:text-[40px]">
+        {paidAlready ? "Cek terakhir sebelum melihat hasil" : "Cek terakhir sebelum pembayaran"} <span className="text-coral">*</span>
+      </h1>
+      <p className="mt-4 text-[16.5px] leading-relaxed">
+        {paidAlready
+          ? "Pastikan jawaban di bawah sudah sesuai. Hasil disusun dari jawaban ini."
+          : `Pembayaran ini untuk 1 kali hasil ${tierName(s.tier)}, disusun dari jawaban yang Mama periksa di bawah.`}
+      </p>
+
+      <div className="sticky top-0 z-10 -mx-5 mt-6 bg-milk/90 px-5 py-3 backdrop-blur">
+        <button
+          onClick={() => setUnlocked((u) => !u)}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-white"
+          aria-pressed={unlocked}
+        >
+          <Pencil /> {unlocked ? "Selesai edit" : "Edit"}
+        </button>
+      </div>
+
+      <div className="mt-2 rounded-2xl border border-ink/10 bg-cream/50 px-5 py-4 text-[14.5px]">
+        <p className="font-medium">{unlocked ? "Ketuk Ubah pada jawaban yang ingin diganti." : "Review terkunci supaya tidak terubah tanpa sengaja."}</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
+          <li>Yang tampil hanya jawaban yang Mama pilih atau isi.</li>
+          <li>Kalau ada yang keliru, tekan Edit di atas.</li>
+        </ul>
+      </div>
+
+      <ol className="mt-4 space-y-3">
+        {cards.map((c, i) => {
+          if (c.kind === "review") return null;
+          const title = c.kind === "q" ? c.q.prompt : "Email untuk menerima hasil";
+          const ans = c.kind === "q" ? fmt(c.q) : s.email;
+          return (
+            <li key={i} className={`rounded-2xl border bg-white p-4 transition ${unlocked ? "border-ink/15" : "border-ink/[0.08]"}`}>
+              <div className="flex items-start gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#DCEFE6] text-[13px] text-[#2F6A49]">{c.kind === "email" ? "@" : i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] text-ink-soft">{title}</p>
+                  <p className="mt-1 flex items-start gap-2 text-[15.5px] font-medium">
+                    <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#3FA58A] text-[9px] text-white">✓</span>
+                    <span className="break-words">{ans}</span>
+                  </p>
+                </div>
+                {unlocked && (
+                  <button onClick={() => onEdit(i)} className="shrink-0 rounded-full border border-ink/15 px-3 py-1.5 text-[13.5px] font-medium hover:border-ink">
+                    Ubah
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="mt-4 rounded-2xl border border-ink/10 bg-white px-5 py-4 text-[15px] leading-relaxed">
+        Hasil akan dikirim ke <b className="font-semibold">{s.email}</b>. Mama juga bisa membukanya langsung setelah ini{s.tier === "advanced" ? ", lengkap dengan tombol unduh PDF" : ""}.
+      </p>
+
+      <div className="mt-10 flex items-center justify-between gap-4 pb-4">
+        <BackBtn onClick={onBack} />
+        <NextBtn onClick={() => (paidAlready ? onDone() : setOpen(true))}>{paidAlready ? "Lihat hasil saya" : "Dapatkan hasil saya"}</NextBtn>
+      </div>
+
+      {open && <Checkout s={s} onClose={() => setOpen(false)} onPay={onDone} />}
+    </section>
+  );
+}
+
+/* ---------- langkah terakhir ---------- */
+export function priceFor(s: Session) {
+  const t = TIERS.find((x) => x.id === s.tier)!;
+  const upgrade = s.tier === "advanced" && s.paid.includes("basic");
+  return { name: t.name, price: upgrade ? 50000 : t.price, upgrade };
+}
+
+function Checkout({ s, onClose, onPay }: { s: Session; onClose: () => void; onPay: () => void }) {
+  const items = [
+    "Saya sudah memeriksa dan semua jawaban saya sudah sesuai.",
+    "Saya paham pembayaran ini untuk 1 kali hasil assessment.",
+    "Saya paham hasil MilkSense adalah panduan, bukan diagnosis atau pengganti konsultasi tenaga kesehatan.",
+  ];
+  const [chk, setChk] = useState([false, false, false]);
+  const [warn, setWarn] = useState(false);
+  const all = chk.every(Boolean);
+  const { name, price, upgrade } = priceFor(s);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", k);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="co-title" onClick={(e) => e.stopPropagation()} className="sheet-up max-h-[92svh] w-full max-w-[620px] overflow-y-auto rounded-t-[28px] bg-white sm:rounded-[28px]">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/[0.08] px-6 py-5">
+          <h2 id="co-title" className="font-sans text-[21px] font-semibold leading-snug tracking-[-0.015em]">Langkah terakhir sebelum melihat hasil Mama</h2>
+          <button onClick={onClose} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[22px] text-ink-soft hover:bg-milk">×</button>
+        </div>
+        <div className="space-y-3 px-6 py-5">
+          {items.map((t, i) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={chk[i]}
+              onClick={() => {
+                setChk((c) => c.map((x, j) => (j === i ? !x : x)));
+                setWarn(false);
+              }}
+              className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left text-[15px] leading-snug transition ${
+                chk[i] ? "border-[#3FA58A] bg-[#F0F8F4]" : warn ? "border-alert/50 bg-alert-wash/40" : "border-ink/10 hover:border-ink/25"
+              }`}
+            >
+              <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 text-[12px] text-white transition ${chk[i] ? "border-[#3FA58A] bg-[#3FA58A]" : "border-ink/25"}`}>{chk[i] ? "✓" : ""}</span>
+              {t}
+            </button>
+          ))}
+          {warn && <p className="text-[14px] text-alert">Centang ketiga pernyataan di atas untuk melanjutkan.</p>}
+          <p className="flex items-center gap-2 pt-2 text-[14px] text-ink-soft">
+            <Lock /> Pembayaran aman lewat QRIS, virtual account, atau e-wallet.
+          </p>
+        </div>
+        <div className="border-t border-ink/[0.08] px-6 py-5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="rounded-full bg-[#DCEFE6] px-3.5 py-1.5 text-[13.5px] font-medium text-[#2F6A49]">{upgrade ? "Upgrade, jawaban lama dipakai" : name}</span>
+            <span className="font-sans text-[30px] font-semibold tracking-[-0.02em] text-[#2F6A49]">{rupiah(price)}</span>
+          </div>
+          <button
+            onClick={() => (all ? onPay() : setWarn(true))}
+            className={`arrow-btn mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[16.5px] font-semibold transition ${
+              all ? "bg-coral text-white hover:bg-coral-deep" : "bg-ink/[0.08] text-ink/45"
+            }`}
+          >
+            Lanjut ke pembayaran
+            <svg viewBox="0 0 20 20" className="arrow h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- bagian kecil ---------- */
+function BackBtn({ onClick, hidden = false }: { onClick: () => void; hidden?: boolean }) {
+  return (
+    <button onClick={onClick} className={`inline-flex h-12 items-center gap-2 rounded-full border border-ink/15 bg-white px-5 text-[15.5px] font-medium hover:border-ink/40 ${hidden ? "invisible" : ""}`}>
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+      Kembali
+    </button>
+  );
+}
+function NextBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} className="arrow-btn inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-medium text-white hover:bg-[#1E1823]">
+      {children}
+      <svg viewBox="0 0 20 20" className="arrow h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+    </button>
+  );
+}
+function Bang({ small = false }: { small?: boolean }) {
+  return <span className={`grid shrink-0 place-items-center rounded-full bg-alert font-bold text-white ${small ? "h-4 w-4 text-[10px]" : "h-6 w-6 text-[13px]"}`}>!</span>;
+}
+function Shield() {
+  return <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2.5 4 5v4.5c0 4 2.6 6.6 6 8 3.4-1.4 6-4 6-8V5l-6-2.5Z" /><path d="m7.5 10 1.8 1.8L12.8 8" /></svg>;
+}
+function Pencil() {
+  return <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13.5 3.5 16.5 6.5 7 16H4v-3l9.5-9.5Z" /></svg>;
+}
+function Lock() {
+  return <svg viewBox="0 0 20 20" className="h-4 w-4 text-[#2F7A64]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></svg>;
 }
 
 function QuestionCard({ q, value, onAnswer }: { q: Question; value?: string | string[]; onAnswer: (v: string | string[]) => void }) {
