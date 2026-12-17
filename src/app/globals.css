@@ -1,0 +1,31 @@
+@import "@fontsource-variable/jost";
+@import "@fontsource-variable/fraunces";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-milk text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif; font-variation-settings: "SOFT" 60, "WONK" 0; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid #E97161; outline-offset: 3px; border-radius: 6px; }
+  ::selection { @apply bg-coral-soft; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[16px] font-medium transition duration-200 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-primary { @apply btn bg-coral text-white hover:bg-coral-deep; }
+  .btn-ghost { @apply btn border border-ink/15 bg-white text-ink hover:border-coral hover:text-coral-deep; }
+  .card { @apply rounded-[22px] border border-ink/10 bg-white; }
+  .chip { @apply inline-flex items-center rounded-full px-3 py-1 text-[13px] font-medium; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
