@@ -89,3 +89,10 @@ details[open] .chev { transform: rotate(45deg); }
 .sheet-up { animation: sheetUp .42s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes sheetUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sheet-up { animation: none; } }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  .report, .report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report .blob { filter: blur(40px); animation: none; }
+}

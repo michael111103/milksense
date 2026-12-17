@@ -64,7 +64,7 @@ export default function Home() {
             <Link href="/cek" className="arrow-btn inline-flex h-[54px] items-center gap-2.5 rounded-full bg-ink px-7 text-[16.5px] font-medium text-white shadow-[0_14px_30px_-12px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5 hover:bg-[#1E1823]">
               Mulai Milk Check gratis <Arrow />
             </Link>
-            <a href="#hasil" className="inline-flex h-[54px] items-center rounded-full border border-ink/15 bg-white/70 px-7 text-[16.5px] font-medium backdrop-blur transition hover:border-ink/30">
+            <a href="/contoh" className="inline-flex h-[54px] items-center rounded-full border border-ink/15 bg-white/70 px-7 text-[16.5px] font-medium backdrop-blur transition hover:border-ink/30">
               Lihat contoh hasil
             </a>
           </div>
