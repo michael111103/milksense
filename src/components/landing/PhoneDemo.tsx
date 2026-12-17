@@ -36,9 +36,9 @@ export function PhoneDemo() {
 
   return (
     <div className="relative mx-auto w-[260px] sm:w-[290px]">
-      <div className="rounded-[46px] bg-[#231C27] p-[9px] shadow-[0_50px_90px_-30px_rgba(60,30,40,0.55),inset_0_0_0_1.5px_rgba(255,255,255,0.08)]">
+      <div className="rounded-[46px] bg-[#141115] p-[9px] shadow-[0_50px_90px_-30px_rgba(60,30,40,0.55),inset_0_0_0_1.5px_rgba(255,255,255,0.08)]">
         <div className="relative h-[540px] overflow-hidden rounded-[38px] bg-milk sm:h-[600px]">
-          <div className="absolute left-1/2 top-2.5 z-20 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-[#231C27]" />
+          <div className="absolute left-1/2 top-2.5 z-20 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-[#141115]" />
           {/* status */}
           <div className="flex items-center justify-between px-6 pb-2 pt-3.5 text-[12px] font-semibold text-ink">
             <span>9:41</span>

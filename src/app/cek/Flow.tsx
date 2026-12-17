@@ -455,7 +455,7 @@ function BackBtn({ onClick, hidden = false }: { onClick: () => void; hidden?: bo
 }
 function NextBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className="arrow-btn inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-medium text-white hover:bg-[#1E1823]">
+    <button onClick={onClick} className="arrow-btn inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-medium text-white hover:bg-[#000000]">
       {children}
       <svg viewBox="0 0 20 20" className="arrow h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
     </button>

@@ -153,7 +153,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
             <>
               <ShareBtn text={summary} />
               {can("advanced") ? (
-                <button onClick={() => window.print()} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-3.5 text-[14.5px] font-medium text-white transition hover:bg-[#1E1823] sm:px-4">
+                <button onClick={() => window.print()} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-3.5 text-[14.5px] font-medium text-white transition hover:bg-[#000000] sm:px-4">
                   <IconDown /> <span className="hidden sm:inline">Unduh PDF</span>
                 </button>
               ) : (
@@ -304,7 +304,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
 
             {safe && (
               <Section id="fokus">
-                <div className="rounded-[26px] bg-[#221B27] p-5 text-white md:p-7">
+                <div className="rounded-[26px] bg-[#141115] p-5 text-white md:p-7">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-[18px] font-medium">Fokus minggu ini <span className="ml-2 text-[14px] font-normal text-white/50">{Math.min(3, steps.length)} langkah · 7 hari</span></p>
                     {can("advanced") && <button onClick={() => go("langkah")} className="text-[14px] text-white/80 hover:text-white print:hidden">Lihat semua →</button>}

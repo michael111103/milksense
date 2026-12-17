@@ -36,6 +36,7 @@ const FAQ = [
   ["Kalau upgrade, apakah mengulang dari awal?", "Tidak. Jawaban sebelumnya dipakai lagi, Mama cukup menjawab pertanyaan tambahannya."],
 ];
 
+const TESTI_TOP = ["Selama ini saya pikir ASI saya memang sedikit. Ternyata jadwal pumping dan ukuran corongnya yang belum pas. Penjelasannya runtut, dan saya tahu harus mulai dari mana minggu ini.", "Mama Sari", "Pumping, bayi 2 bulan"] as const;
 const TESTI = [
   ["Saya kira harus ganti booster terus. Ternyata masalahnya di jadwal pumping saya.", "Mama Rina", "Pumping, bayi 3 bulan"],
   ["Hasilnya jelas dan tidak menakut-nakuti. Saya jadi tahu kapan harus ke konselor.", "Mama Ayu", "Menyusu langsung"],
@@ -60,7 +61,7 @@ export default function Home() {
             MilkSense menanyakan cara Mama menyusui atau pumping, lalu menyusun kemungkinan penyebab, langkah yang bisa dicoba, dan bahan aktif yang aman untuk kondisi Mama.
           </p>
           <div className="rise mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center" style={{ animationDelay: "170ms" }}>
-            <Link href="/cek" className="arrow-btn inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-ink px-7 sm:w-auto text-[16.5px] font-medium text-white shadow-[0_14px_30px_-12px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5 hover:bg-[#1E1823]">
+            <Link href="/cek" className="arrow-btn inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-ink px-7 sm:w-auto text-[16.5px] font-medium text-white shadow-[0_14px_30px_-12px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5 hover:bg-[#000000]">
               Mulai Milk Check gratis <Arrow />
             </Link>
             <a href="/contoh" className="inline-flex h-[54px] w-full items-center justify-center rounded-full sm:w-auto border border-ink/15 bg-white/70 px-7 text-[16.5px] font-medium backdrop-blur transition hover:border-ink/30">
@@ -150,7 +151,7 @@ export default function Home() {
             </ol>
           </Reveal>
           <div className="mt-14 text-center">
-            <Link href="/cek" className="arrow-btn inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-7 text-[16px] font-medium text-white transition hover:bg-[#1E1823]">
+            <Link href="/cek" className="arrow-btn inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-7 text-[16px] font-medium text-white transition hover:bg-[#000000]">
               Mulai jawab pertanyaan <Arrow />
             </Link>
           </div>
@@ -165,7 +166,10 @@ export default function Home() {
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {PERSONAS.map((p, i) => (
             <Reveal key={p.tag} delay={i * 120} className="flex flex-col rounded-[28px] border border-ink/[0.08] bg-white p-7">
-              <span className={`self-start rounded-full px-3 py-1 text-[13px] font-medium ${p.tone}`}>{p.tag}</span>
+              <div className="flex items-start justify-between gap-3">
+                <img src={`/personas/${i + 1}.webp`} alt="" width={240} height={240} loading="lazy" className="h-[72px] w-[72px] rounded-2xl object-cover md:h-20 md:w-20" />
+                <span className={`rounded-full px-3 py-1 text-[13px] font-medium ${p.tone}`}>{p.tag}</span>
+              </div>
               <h3 className="mt-5 font-sans text-[22px] font-medium leading-snug tracking-[-0.02em]">{p.t}</h3>
               <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">{p.d}</p>
               <ul className="mt-5 flex-1 space-y-2 border-t border-ink/[0.07] pt-5 text-[15px]">
@@ -183,7 +187,7 @@ export default function Home() {
 
       {/* SHOWCASE HASIL */}
       <section id="hasil" className="scroll-mt-16 px-3 md:px-5">
-        <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-[#221B27] px-5 py-20 text-white md:rounded-[44px] md:px-12 md:py-28">
+        <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-[#141115] px-5 py-20 text-white md:rounded-[44px] md:px-12 md:py-28">
           <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#E9705F]/25 blur-[120px]" aria-hidden />
           <div className="pointer-events-none absolute -bottom-48 -right-40 h-[560px] w-[560px] rounded-full bg-[#9C7BE0]/25 blur-[130px]" aria-hidden />
           <Reveal className="relative mx-auto max-w-[760px] text-center">
@@ -241,17 +245,19 @@ export default function Home() {
             <h2 className={H2}>Yang dirasakan Mama setelah mencoba</h2>
             <p className="mt-4 text-[14px] text-ink-soft">Testimoni contoh untuk prototype, diganti setelah uji coba bersama Mama forMama.</p>
           </Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <Reveal className="mt-12 rounded-[28px] bg-ink p-7 text-white md:p-9">
+            <Stars />
+            <p className="mt-5 font-sans text-[20px] leading-snug tracking-[-0.015em] md:text-[26px]">“{TESTI_TOP[0]}”</p>
+            <Person n={TESTI_TOP[1]} s={TESTI_TOP[2]} dark />
+          </Reveal>
+          <div className="mt-5 grid gap-5 md:grid-cols-3">
             {TESTI.map(([q, n, s], i) => (
-              <Reveal key={n} delay={i * 120} className={`flex flex-col justify-between rounded-[28px] p-7 ${i === 0 ? "bg-ink text-white" : "border border-ink/[0.08] bg-white"}`}>
-                <p className={`font-sans text-[20px] leading-snug tracking-[-0.015em] ${i === 0 ? "md:text-[24px]" : ""}`}>“{q}”</p>
-                <p className="mt-8 flex items-center gap-3">
-                  <span className={`grid h-10 w-10 place-items-center rounded-full text-[15px] font-medium ${i === 0 ? "bg-white/15" : "bg-coral-wash text-coral-deep"}`}>{n.split(" ")[1][0]}</span>
-                  <span>
-                    <span className="block text-[15px] font-medium">{n}</span>
-                    <span className={`text-[13px] ${i === 0 ? "text-white/60" : "text-ink-soft"}`}>{s}</span>
-                  </span>
-                </p>
+              <Reveal key={n} delay={i * 120} className="flex flex-col justify-between rounded-[28px] border border-ink/[0.08] bg-white p-7">
+                <div>
+                  <Stars small />
+                  <p className="mt-4 font-sans text-[19px] leading-snug tracking-[-0.015em]">“{q}”</p>
+                </div>
+                <Person n={n} s={s} />
               </Reveal>
             ))}
           </div>
@@ -358,16 +364,38 @@ export default function Home() {
   );
 }
 
+function Stars({ small = false }: { small?: boolean }) {
+  return (
+    <span className="flex gap-0.5 text-[#F2B43C]" aria-label="Bintang 5">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <svg key={n} viewBox="0 0 20 20" className={small ? "h-[18px] w-[18px]" : "h-[22px] w-[22px]"} fill="currentColor" aria-hidden><path d="m10 1.8 2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8L10 1.8Z" /></svg>
+      ))}
+    </span>
+  );
+}
+
+function Person({ n, s, dark = false }: { n: string; s: string; dark?: boolean }) {
+  return (
+    <p className="mt-7 flex items-center gap-3">
+      <span className={`grid h-10 w-10 place-items-center rounded-full text-[15px] font-medium ${dark ? "bg-white/15" : "bg-coral-wash text-coral-deep"}`}>{n.split(" ")[1][0]}</span>
+      <span>
+        <span className="block text-[15px] font-medium">{n}</span>
+        <span className={`text-[13px] ${dark ? "text-white/60" : "text-ink-soft"}`}>{s}</span>
+      </span>
+    </p>
+  );
+}
+
 function ShotTile({ title, sub, src, alt, phone = false }: { title: string; sub: string; src: string; alt: string; phone?: boolean }) {
   return (
-    <Reveal className="flex flex-col overflow-hidden rounded-[26px] bg-[#2B2330] ring-1 ring-white/[0.07]">
+    <Reveal className="flex flex-col overflow-hidden rounded-[26px] bg-[#1F1B22] ring-1 ring-white/[0.07]">
       <div className="p-6 pb-0 md:p-8 md:pb-0">
         <h3 className="font-sans text-[21px] font-medium tracking-[-0.015em] md:text-[24px]">{title}</h3>
         <p className="mt-1.5 text-[15px] leading-relaxed text-white/60">{sub}</p>
       </div>
       <div className="relative mt-6 h-[250px] overflow-hidden md:h-[300px]">
         {phone ? (
-          <div className="mx-auto w-[210px] rounded-[34px] bg-[#120E15] p-[7px] ring-1 ring-white/10 md:w-[230px]">
+          <div className="mx-auto w-[210px] rounded-[34px] bg-[#0B090C] p-[7px] ring-1 ring-white/10 md:w-[230px]">
             <img src={src} alt={alt} width={600} height={1200} loading="lazy" className="block w-full rounded-[28px]" />
           </div>
         ) : (
@@ -375,7 +403,7 @@ function ShotTile({ title, sub, src, alt, phone = false }: { title: string; sub:
             <img src={src} alt={alt} width={1000} height={640} loading="lazy" className="block w-[520px] max-w-none md:w-[560px]" />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#2B2330]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#1F1B22]" />
       </div>
     </Reveal>
   );

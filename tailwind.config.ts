@@ -9,7 +9,7 @@ export default {
       colors: {
         milk: "#FBF7F2",
         cream: "#F3ECE3",
-        ink: { DEFAULT: "#3A3340", soft: "#6F6676" },
+        ink: { DEFAULT: "#1B171D", soft: "#625A68" },
         coral: { DEFAULT: "#E97161", deep: "#C9564A", soft: "#F7D5D1", wash: "#FCEDEA" },
         sage: { DEFAULT: "#D5D8C7", deep: "#5F6B4E" },
         sky: { DEFAULT: "#DFE9EB", deep: "#3F6670" },

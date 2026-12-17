@@ -95,7 +95,7 @@ export default function Bayar() {
         ))}
       </div>
 
-      <button onClick={pay} disabled={state === "busy"} className="mt-8 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[16.5px] font-semibold text-white transition hover:bg-[#1E1823] disabled:opacity-70">
+      <button onClick={pay} disabled={state === "busy"} className="mt-8 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[16.5px] font-semibold text-white transition hover:bg-[#000000] disabled:opacity-70">
         {state === "busy" ? (
           <>
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Memproses…
