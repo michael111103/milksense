@@ -59,19 +59,27 @@ export default function Home() {
           <p className="rise mx-auto mt-6 max-w-[620px] text-[17px] leading-relaxed text-ink-soft md:text-[19px]" style={{ animationDelay: "90ms" }}>
             MilkSense menanyakan cara Mama menyusui atau pumping, lalu menyusun kemungkinan penyebab, langkah yang bisa dicoba, dan bahan aktif yang aman untuk kondisi Mama.
           </p>
-          <div className="rise mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "170ms" }}>
-            <Link href="/cek" className="arrow-btn inline-flex h-[54px] items-center gap-2.5 rounded-full bg-ink px-7 text-[16.5px] font-medium text-white shadow-[0_14px_30px_-12px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5 hover:bg-[#1E1823]">
+          <div className="rise mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center" style={{ animationDelay: "170ms" }}>
+            <Link href="/cek" className="arrow-btn inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-ink px-7 sm:w-auto text-[16.5px] font-medium text-white shadow-[0_14px_30px_-12px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5 hover:bg-[#1E1823]">
               Mulai Milk Check gratis <Arrow />
             </Link>
-            <a href="/contoh" className="inline-flex h-[54px] items-center rounded-full border border-ink/15 bg-white/70 px-7 text-[16.5px] font-medium backdrop-blur transition hover:border-ink/30">
+            <a href="/contoh" className="inline-flex h-[54px] w-full items-center justify-center rounded-full sm:w-auto border border-ink/15 bg-white/70 px-7 text-[16.5px] font-medium backdrop-blur transition hover:border-ink/30">
               Lihat contoh hasil
             </a>
           </div>
-          <p className="rise mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] text-ink-soft" style={{ animationDelay: "240ms" }}>
-            {["± 3 menit", "Tanpa daftar dulu", "Dikurasi tim klinis forMama"].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5"><Check /> {t}</span>
-            ))}
-          </p>
+          <div className="rise mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
+            <span className="flex -space-x-2.5" aria-hidden>
+              {["bg-[#FFD9C7]", "bg-[#F9C9D8]", "bg-[#E2D6F8]", "bg-[#D3EEDD]"].map((c, i) => (
+                <span key={c} className={`grid h-10 w-10 place-items-center rounded-full ring-2 ring-milk ${c}`}>
+                  <Drop className="h-5 w-4" level={[0.35, 0.55, 0.75, 1][i]} />
+                </span>
+              ))}
+            </span>
+            <span className="text-center sm:text-left">
+              <span className="block text-[15px] font-medium">Disusun bersama konselor laktasi forMama</span>
+              <span className="block text-[13.5px] text-ink-soft">± 3 menit · tanpa daftar dulu · cek keamanan selalu gratis</span>
+            </span>
+          </div>
         </div>
 
         <Reveal from="zoom" className="mx-auto mt-12 max-w-[1120px] md:mt-14">
