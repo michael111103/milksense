@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Drop, Logo } from "@/components/brand";
 import { Glow } from "@/components/landing/Glow";
 import { Arrow, Nav } from "@/components/landing/Nav";
-import { PhoneDemo } from "@/components/landing/PhoneDemo";
 import { Stage } from "@/components/landing/Stage";
 import { Reveal } from "@/components/Reveal";
 import { rupiah, TIERS } from "@/lib/tiers";
@@ -75,32 +74,27 @@ export default function Home() {
           </p>
         </div>
 
-        <Reveal from="zoom" className="mx-auto mt-12 max-w-[1240px] md:mt-16">
+        <Reveal from="zoom" className="mx-auto mt-12 max-w-[1120px] md:mt-14">
           <Stage>
-            <div className="relative px-4 pb-0 pt-10 md:pt-16">
-              {/* kartu melayang */}
-              <FloatCard className="left-[6%] top-[14%] hidden lg:block" r="-4deg" delay="0s">
-                <p className="text-[12px] text-ink-soft">Cek keamanan</p>
-                <p className="mt-1 flex items-center gap-2 text-[15px] font-medium"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#DCEBD9] text-[11px] text-sage-deep">✓</span>Tidak ada tanda bahaya</p>
-              </FloatCard>
-              <FloatCard className="left-[9%] top-[52%] hidden lg:block" r="3deg" delay="-2s">
-                <p className="text-[12px] text-ink-soft">Faktor paling berpengaruh</p>
-                <p className="mt-1 text-[15px] font-medium">Frekuensi pumping</p>
-                <div className="mt-2.5 h-1.5 w-44 overflow-hidden rounded-full bg-ink/10"><div className="h-full w-[82%] rounded-full bg-coral" /></div>
-              </FloatCard>
-              <FloatCard className="right-[7%] top-[18%] hidden lg:block" r="4deg" delay="-1s">
-                <p className="text-[12px] text-ink-soft">Bahan aktif yang aman</p>
-                <p className="mt-1 text-[15px] font-medium">Daun kelor</p>
-                <span className="mt-2 inline-block rounded-full bg-[#E4EEDF] px-2.5 py-0.5 text-[11.5px] font-medium text-sage-deep">Bukti rendah–sedang</span>
-              </FloatCard>
-              <FloatCard className="right-[10%] top-[56%] hidden lg:block" r="-3deg" delay="-3s">
-                <p className="text-[12px] text-ink-soft">Tidak disarankan</p>
-                <p className="mt-1 text-[15px] font-medium text-ink-soft line-through decoration-coral/70 decoration-2">Fenugreek</p>
-                <p className="text-[12px] text-ink-soft">Riwayat alergi kacang</p>
-              </FloatCard>
-
-              <div className="translate-y-6 [transform:translateZ(40px)] md:translate-y-10">
-                <PhoneDemo />
+            <div className="px-[8%] pt-[4.5%]">
+              {/* laptop berisi tampilan asli halaman hasil */}
+              <div className="mx-auto max-w-[740px] [transform:translateZ(30px)]">
+                <div className="rounded-t-[14px] bg-[#1C181F] p-[1.4%] pb-0 shadow-[0_40px_80px_-30px_rgba(60,30,40,0.55)] ring-1 ring-black/40 md:rounded-t-[22px]">
+                  <div className="mx-auto mb-[0.8%] h-1 w-1 rounded-full bg-white/25" />
+                  <div className="overflow-hidden rounded-t-[4px] bg-white md:rounded-t-[8px]">
+                    <img
+                      src="/hero-report.webp"
+                      width={2400}
+                      height={1433}
+                      alt="Contoh halaman hasil MilkSense: ringkasan penyebab, kelengkapan data, dan daftar isi laporan"
+                      className="block h-auto w-full"
+                      fetchPriority="high"
+                    />
+                  </div>
+                </div>
+                <div className="relative mx-[-6%] h-[10px] rounded-b-[14px] bg-gradient-to-b from-[#D9D3DC] to-[#A79FAB] md:h-[16px] md:rounded-b-[22px]">
+                  <span className="absolute left-1/2 top-0 h-[40%] w-[14%] -translate-x-1/2 rounded-b-lg bg-[#8E8592]" />
+                </div>
               </div>
             </div>
           </Stage>
@@ -427,16 +421,6 @@ export default function Home() {
         </div>
         <p className="mt-10 text-[13px] text-ink-soft">© 2026 forMama. Prototype: konten klinis masih contoh.</p>
       </footer>
-    </div>
-  );
-}
-
-function FloatCard({ children, className, r, delay }: { children: React.ReactNode; className: string; r: string; delay: string }) {
-  return (
-    <div className={`absolute z-10 ${className}`} style={{ ["--r" as string]: r }}>
-      <div className="float rounded-2xl bg-white/85 px-4 py-3.5 shadow-[0_24px_50px_-24px_rgba(80,40,50,0.45)] ring-1 ring-white backdrop-blur-xl" style={{ animationDelay: delay }}>
-        {children}
-      </div>
     </div>
   );
 }
