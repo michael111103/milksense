@@ -67,7 +67,25 @@ export function Flow() {
 
   const t = triage(s.answers);
   const safetyDone = s.answers.rf_baby && s.answers.rf_mother;
-  if (safetyDone && t.level !== "ok") return <SafetyStop level={t.level} reasons={t.reasons} />;
+  if (safetyDone && t.level !== "ok")
+    return (
+      <SafetyStop
+        level={t.level}
+        reasons={t.reasons}
+        onEdit={() => {
+          const answers = { ...s.answers };
+          delete answers.rf_baby;
+          delete answers.rf_mother;
+          update({ ...s, answers, step: -1 });
+        }}
+        onReset={() => {
+          if (confirm("Mulai ulang dari awal? Semua jawaban akan dihapus.")) {
+            clearSession();
+            setS({ ...emptySession(), consent: true });
+          }
+        }}
+      />
+    );
 
   const go = (i: number) => update({ ...s, step: i });
   const label = card.kind === "q" ? MODULE_LABEL[card.q.module] : card.kind === "email" ? "Kirim hasil" : "Cek terakhir";
@@ -622,11 +640,14 @@ function Consent({ onAgree }: { onAgree: () => void }) {
   );
 }
 
-function SafetyStop({ level, reasons }: { level: "urgent" | "soon"; reasons: string[] }) {
+function SafetyStop({ level, reasons, onEdit, onReset }: { level: "urgent" | "soon"; reasons: string[]; onEdit: () => void; onReset: () => void }) {
   const urgent = level === "urgent";
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-app flex-col px-5 pb-8 pt-5">
-      <Logo small />
+      <div className="flex items-center justify-between">
+        <Logo small />
+        <button onClick={onReset} className="text-[14px] font-medium text-ink-soft hover:text-ink">Reset ulang</button>
+      </div>
       <section className={`rise mt-8 rounded-[22px] p-6 ${urgent ? "bg-alert-wash" : "bg-amber-wash"}`}>
         <h1 className={`text-[28px] leading-[1.2] ${urgent ? "text-alert" : "text-amber"}`}>
           {urgent ? "Segera cari pertolongan medis sekarang" : "Sebaiknya diperiksa tenaga kesehatan hari ini"}
@@ -654,6 +675,7 @@ function SafetyStop({ level, reasons }: { level: "urgent" | "soon"; reasons: str
           Hubungi tim forMama
         </a>
         <Link href="/hasil" className="btn-ghost">Lihat ringkasan</Link>
+        <button onClick={onEdit} className="mt-1 text-[15px] font-medium text-ink-soft underline underline-offset-4 hover:text-ink">Ubah jawaban cek keamanan</button>
       </div>
     </main>
   );

@@ -335,28 +335,30 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <footer className="mx-auto max-w-[1180px] px-5 pb-12 pt-8">
-        <div className="flex flex-col justify-between gap-8 border-t border-ink/10 pt-10 md:flex-row">
-          <div className="max-w-[420px]">
-            <Logo />
-            <p className="mt-4 text-[14px] leading-relaxed text-ink-soft">
-              MilkSense membantu Mama memahami kemungkinan penyebab ASI terasa kurang. Bukan pengganti diagnosis atau konsultasi tenaga kesehatan, tidak menjanjikan produksi ASI pasti naik, dan tidak memberikan resep obat.
+      <footer className="mx-auto max-w-[1180px] px-5 pb-14 pt-16 md:pt-20">
+        <div className="flex flex-col justify-between gap-10 md:flex-row md:gap-16">
+          <div className="max-w-[440px]">
+            <p className="flex items-center gap-3">
+              <Logo small />
+              <span className="text-ink/25">/</span>
+              <span className="text-[15px] font-medium">by forMama</span>
             </p>
+            <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">Pahami kenapa ASI terasa kurang, lalu ambil langkah yang tepat bersama konselor laktasi forMama.</p>
+            <p className="mt-4 text-[13px] text-ink-soft/80">© 2026 MilkSense oleh forMama</p>
           </div>
-          <div className="flex gap-14 text-[14.5px]">
-            <div className="space-y-2">
-              <p className="text-ink-soft">Bantuan</p>
-              <a href={WA} target="_blank" rel="noreferrer" className="block hover:text-coral-deep">WhatsApp forMama</a>
-              <a href="https://formamacare.com" className="block hover:text-coral-deep">formamacare.com</a>
+          <div className="grid grid-cols-2 gap-10 text-[15px] sm:gap-16">
+            <div>
+              <p className="text-[12.5px] font-medium tracking-[0.08em] text-ink-soft/80">BUTUH BANTUAN?</p>
+              <a href={WA} target="_blank" rel="noreferrer" className="mt-3 block hover:text-coral-deep">WhatsApp +62 882-9771-4426</a>
+              <a href="https://formamacare.com" className="mt-2 block hover:text-coral-deep">formamacare.com</a>
             </div>
-            <div className="space-y-2">
-              <p className="text-ink-soft">MilkSense</p>
-              <a href="#cara" className="block hover:text-coral-deep">Cara kerja</a>
-              <a href="#paket" className="block hover:text-coral-deep">Paket</a>
+            <div>
+              <p className="text-[12.5px] font-medium tracking-[0.08em] text-ink-soft/80">LEGAL</p>
+              <Link href="/syarat" className="mt-3 block hover:text-coral-deep">Syarat &amp; Ketentuan</Link>
+              <Link href="/privasi" className="mt-2 block hover:text-coral-deep">Kebijakan Privasi</Link>
             </div>
           </div>
         </div>
-        <p className="mt-10 text-[13px] text-ink-soft">© 2026 forMama. Prototype: konten klinis masih contoh.</p>
       </footer>
     </div>
   );
