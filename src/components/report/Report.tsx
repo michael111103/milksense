@@ -118,6 +118,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
   const facts = useFacts(s);
   const steps = (r.factors.length ? r.factors.filter((f) => PLAN[f.id]).map((f) => PLAN[f.id]) : GENERIC).slice(0, 5);
   const date = new Date(s.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const shortDate = new Date(s.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
   const can = (need?: Tier) => !need || tierAllows(tier, need);
   const summary = safe
     ? r.factors.length
@@ -128,25 +129,39 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
   return (
     <div className={`report flex flex-col bg-white print:static print:block ${modal ? "h-full" : "fixed inset-0 z-30"}`}>
       {/* bilah atas */}
-      <header className="flex h-[64px] shrink-0 items-center justify-between gap-3 border-b border-ink/[0.08] px-4 md:px-6 print:hidden">
-        <div className="flex min-w-0 items-center gap-3">
-          {sample && <span className="shrink-0 rounded-full border border-[#3FA58A]/40 bg-[#F0F8F4] px-3 py-1 text-[13px] font-medium text-[#2F7A64]">Contoh hasil</span>}
-          {!modal && <span className="hidden sm:block"><Logo small /></span>}
-          <span className="truncate font-sans text-[17px] font-medium md:text-[19px]">{sample ? "Seperti ini hasil yang Mama dapat" : "Hasil MilkSense Mama"}</span>
-        </div>
+      <header className="flex h-[64px] shrink-0 items-center justify-between gap-3 border-b border-ink/[0.08] px-4 md:h-[72px] md:px-8 print:hidden">
+        {modal ? (
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="shrink-0 rounded-full border border-[#3FA58A]/40 bg-[#F0F8F4] px-3 py-1 text-[13px] font-medium text-[#2F7A64]">Contoh hasil</span>
+            <span className="truncate font-sans text-[17px] font-medium md:text-[19px]">Seperti ini hasil yang Mama dapat</span>
+          </div>
+        ) : (
+          <div className="flex min-w-0 items-center gap-2.5 md:gap-3.5">
+            <Logo small />
+            <span className="hidden text-ink/25 sm:inline">/</span>
+            <span className="hidden truncate text-[15px] font-medium sm:inline">{tierName(tier)}</span>
+            <span className="hidden shrink-0 rounded-full bg-ink/[0.05] px-3 py-1 text-[13px] text-ink-soft md:inline">Hasil · {shortDate}</span>
+          </div>
+        )}
         <div className="flex shrink-0 items-center gap-2">
-          {can("advanced") && !sample && (
-            <button onClick={() => window.print()} className="hidden h-10 items-center gap-2 rounded-full border border-ink/15 px-4 text-[14.5px] font-medium hover:border-ink sm:inline-flex">
-              <IconDown /> Unduh PDF
-            </button>
-          )}
           {modal ? (
             <>
               <span className="hidden text-[13.5px] text-ink-soft md:block">Esc untuk tutup</span>
               <button onClick={onClose} aria-label="Tutup" className="grid h-10 w-10 place-items-center rounded-full bg-milk text-[20px] text-ink-soft hover:text-ink">×</button>
             </>
           ) : (
-            <Link href="/" aria-label="Tutup" className="grid h-10 w-10 place-items-center rounded-full bg-milk text-[20px] text-ink-soft hover:text-ink">×</Link>
+            <>
+              <ShareBtn text={summary} />
+              {can("advanced") ? (
+                <button onClick={() => window.print()} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-3.5 text-[14.5px] font-medium text-white transition hover:bg-[#1E1823] sm:px-4">
+                  <IconDown /> <span className="hidden sm:inline">Unduh PDF</span>
+                </button>
+              ) : (
+                <Link href="/paket" className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-3.5 text-[14.5px] font-medium text-white sm:px-4" title="PDF tersedia di Milk Supply Insight">
+                  <IconLock light /> <span className="hidden sm:inline">Unduh PDF</span>
+                </Link>
+              )}
+            </>
           )}
         </div>
       </header>
@@ -823,5 +838,41 @@ function IconLock({ light = false }: { light?: boolean }) {
   return <svg viewBox="0 0 20 20" className={`h-4 w-4 shrink-0 ${light ? "text-white/80" : "text-coral-deep"}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></svg>;
 }
 function IconDown() {
-  return <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12" /></svg>;
+  return (
+    <svg viewBox="0 0 20 20" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M10 2.8v9.4M6.2 8.6 10 12.4l3.8-3.8" />
+      <path d="M3.5 12.5v1.8a2.2 2.2 0 0 0 2.2 2.2h8.6a2.2 2.2 0 0 0 2.2-2.2v-1.8" />
+    </svg>
+  );
+}
+function IconShare() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M10 12.2V2.8M6.6 6 10 2.6 13.4 6" />
+      <path d="M6.5 9H5.7a2.2 2.2 0 0 0-2.2 2.2v3.1a2.2 2.2 0 0 0 2.2 2.2h8.6a2.2 2.2 0 0 0 2.2-2.2v-3.1A2.2 2.2 0 0 0 14.3 9h-.8" />
+    </svg>
+  );
+}
+function ShareBtn({ text }: { text: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button
+      onClick={async () => {
+        const data = { title: "Hasil MilkSense", text, url: "https://milksense.id" };
+        try {
+          if (navigator.share) await navigator.share(data);
+          else {
+            await navigator.clipboard.writeText(`${text}\nhttps://milksense.id`);
+            setOk(true);
+            setTimeout(() => setOk(false), 1800);
+          }
+        } catch {
+          /* dibatalkan */
+        }
+      }}
+      className="inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 bg-white px-3.5 text-[14.5px] font-medium transition hover:border-ink/40 sm:px-4"
+    >
+      <IconShare /> <span className="hidden sm:inline">{ok ? "Tersalin" : "Bagikan"}</span>
+    </button>
+  );
 }
