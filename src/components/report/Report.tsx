@@ -6,7 +6,7 @@ import { Logo } from "@/components/brand";
 import { activeQuestions, QUESTIONS, tierAllows, type Tier } from "@/lib/bank";
 import type { Result } from "@/lib/engine";
 import type { Ingredient } from "@/lib/knowledge";
-import type { Session } from "@/lib/store";
+import { clearSession, type Session } from "@/lib/store";
 import { tierName } from "@/lib/tiers";
 
 const WA = "https://wa.me/6288297714426?text=" + encodeURIComponent("Halo forMama, saya sudah mengisi MilkSense dan ingin konsultasi.");
@@ -531,6 +531,22 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
               <div className="mt-6 space-y-2 text-[13px] leading-relaxed text-ink-soft">
                 <p>MilkSense membantu Mama memahami kemungkinan penyebab produksi ASI yang dirasa kurang. Bukan diagnosis, tidak menjanjikan produksi ASI pasti naik, dan tidak memberikan resep obat.</p>
                 <p>Dasar hasil: {r.ruleVersion}. Setiap aturan dan referensi dapat ditelusuri tim klinis forMama.</p>
+                {!sample && (
+                  <p className="print:hidden">
+                    Data jawaban Mama bisa dihapus kapan saja.{" "}
+                    <button
+                      onClick={() => {
+                        if (confirm("Hapus semua jawaban dan hasil Mama? Tindakan ini tidak bisa dibatalkan.")) {
+                          clearSession();
+                          window.location.href = "/";
+                        }
+                      }}
+                      className="font-medium text-ink underline underline-offset-4 hover:text-coral-deep"
+                    >
+                      Hapus data saya
+                    </button>
+                  </p>
+                )}
                 <p className="rounded-xl bg-amber-wash px-3 py-2 text-amber print:hidden">Prototype: pertanyaan, aturan, dan data bahan aktif masih contoh. Pengiriman PDF ke email aktif di versi MVP.</p>
               </div>
             </Section>
