@@ -11,7 +11,10 @@ export type Question = {
   module: Module;
   prompt: string;
   help?: string;
-  type: "single" | "multi";
+  type: "single" | "multi" | "text";
+  /** boleh dikosongkan (hanya untuk isian teks) */
+  optional?: boolean;
+  placeholder?: string;
   options: Opt[];
   /** tampil bila kondisi ini terpenuhi */
   when?: (a: Answers) => boolean;
@@ -63,6 +66,17 @@ export const QUESTIONS: Question[] = [
       { v: "booster", label: "Sedang mempertimbangkan ASI booster" },
       { v: "keep", label: "Ingin menjaga produksi ASI tetap stabil" },
     ],
+  },
+  {
+    id: "worry",
+    module: "onboarding",
+    prompt: "Ceritakan singkat apa yang paling Mama khawatirkan soal ASI saat ini",
+    help: "Tulis dengan kata-kata Mama sendiri. Satu-dua kalimat sudah cukup.",
+    type: "text",
+    placeholder: "Contoh: hasil pumping saya makin sedikit sejak kembali kerja…",
+    tier: "free",
+    version: 1,
+    options: [],
   },
   // 02 — safety screening (selalu gratis)
   {
@@ -196,6 +210,18 @@ export const QUESTIONS: Question[] = [
       { v: "6to7", label: "6–7 kali" },
       { v: "ge8", label: "8 kali atau lebih" },
     ],
+  },
+  {
+    id: "notes",
+    module: "method",
+    prompt: "Ada hal lain yang ingin Mama ceritakan?",
+    help: "Misalnya kebiasaan harian, obat yang baru dimulai, atau hal yang sudah dicoba.",
+    type: "text",
+    optional: true,
+    placeholder: "Opsional. Boleh dikosongkan.",
+    tier: "free",
+    version: 1,
+    options: [],
   },
   {
     id: "flange",

@@ -35,8 +35,12 @@ export function Flow() {
   const list = useMemo(() => (s ? activeQuestions(s.tier, s.answers) : []), [s]);
   // Kartu: pertanyaan paket → email → cek terakhir. Email & review baru muncul setelah Mama memilih paket.
   const cards: Card[] = useMemo(() => {
-    const c: Card[] = list.map((q) => ({ kind: "q", q }));
-    if (s?.planChosen) c.push({ kind: "email" }, { kind: "review" });
+    const c: Card[] = [];
+    for (const q of list) {
+      c.push({ kind: "q", q });
+      if (q.id === "rf_mother") c.push({ kind: "email" });
+    }
+    if (s?.planChosen) c.push({ kind: "review" });
     return c;
   }, [list, s?.planChosen]);
 
@@ -96,13 +100,14 @@ export function Flow() {
           {card.kind === "email" ? "@" : card.kind === "review" ? <Shield /> : idx + 1}
         </span>
         {label}
-        <span className="text-ink-soft">· {card.kind === "q" && card.q.tier !== "free" ? tierName(card.q.tier) : card.kind === "q" ? "Wajib diisi" : "Wajib"}</span>
+        <span className="text-ink-soft">· {card.kind === "q" && card.q.optional ? "Opsional" : "Wajib diisi"}</span>
       </p>
 
       {card.kind === "q" && (
         <>
           <QuestionCard
             key={card.q.id}
+            onBack={idx === 0 ? undefined : () => go(Math.max(0, idx - 1))}
             q={card.q}
             value={s.answers[card.q.id]}
             onAnswer={(v) => {
@@ -111,10 +116,12 @@ export function Flow() {
               update({ ...s, answers, step: -1 });
             }}
           />
-          <div className="mt-auto flex items-center justify-between pt-10">
-            <BackBtn hidden={idx === 0} onClick={() => go(Math.max(0, idx - 1))} />
-            <span className="text-[13px] text-ink-soft">Tersimpan otomatis</span>
-          </div>
+          {card.q.type !== "text" && (
+            <div className="mt-auto flex items-center justify-between pt-10">
+              <BackBtn hidden={idx === 0} onClick={() => go(Math.max(0, idx - 1))} />
+              <span className="text-[13px] text-ink-soft">Tersimpan otomatis</span>
+            </div>
+          )}
         </>
       )}
 
@@ -139,8 +146,9 @@ export function Flow() {
           onBack={() => go(idx - 1)}
           onDone={() => {
             const paidAlready = s.tier === "free" || s.paid.includes(s.tier);
-            if (paidAlready) router.push("/hasil");
-            else router.push("/bayar");
+            // Prototype: belum ada payment gateway, jadi konfirmasi langsung membuka hasil.
+            if (!paidAlready) saveSession({ ...s, paid: [...s.paid, s.tier], step: -1 });
+            router.push("/hasil");
           }}
         />
       )}
@@ -293,6 +301,7 @@ function Review({ s, cards, onEdit, onBack, onDone }: { s: Session; cards: Card[
   const fmt = (q: Question) => {
     const a = s.answers[q.id];
     const vals = Array.isArray(a) ? a : [a];
+    if (q.type === "text") return (a as string)?.trim() || "Tidak diisi";
     return vals.map((v) => q.options.find((o) => o.v === v)?.label ?? v).join(", ");
   };
 
@@ -373,6 +382,8 @@ export function priceFor(s: Session) {
   return { name: t.name, price: upgrade ? 50000 : t.price, upgrade };
 }
 
+const paidAlreadyLabel = (s: Session) => (s.tier === "advanced" ? "Dapatkan hasil lengkap saya" : "Dapatkan hasil saya");
+
 function Checkout({ s, onClose, onPay }: { s: Session; onClose: () => void; onPay: () => void }) {
   const items = [
     "Saya sudah memeriksa dan semua jawaban saya sudah sesuai.",
@@ -421,7 +432,7 @@ function Checkout({ s, onClose, onPay }: { s: Session; onClose: () => void; onPa
           ))}
           {warn && <p className="text-[14px] text-alert">Centang ketiga pernyataan di atas untuk melanjutkan.</p>}
           <p className="flex items-center gap-2 pt-2 text-[14px] text-ink-soft">
-            <Lock /> Pembayaran aman lewat QRIS, virtual account, atau e-wallet.
+            <Lock /> Pembayaran aman lewat QRIS, virtual account, atau e-wallet. (Prototype: tanpa pembayaran sungguhan.)
           </p>
         </div>
         <div className="border-t border-ink/[0.08] px-6 py-5">
@@ -432,10 +443,10 @@ function Checkout({ s, onClose, onPay }: { s: Session; onClose: () => void; onPa
           <button
             onClick={() => (all ? onPay() : setWarn(true))}
             className={`arrow-btn mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[16.5px] font-semibold transition ${
-              all ? "bg-coral text-white hover:bg-coral-deep" : "bg-ink/[0.08] text-ink/45"
+              all ? "bg-gradient-to-b from-[#F58A78] to-[#E4604E] text-white shadow-[0_12px_26px_-12px_rgba(228,96,78,0.8)] hover:brightness-105" : "bg-ink/[0.08] text-ink/45"
             }`}
           >
-            Lanjut ke pembayaran
+            {paidAlreadyLabel(s)}
             <svg viewBox="0 0 20 20" className="arrow h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" /></svg>
           </button>
         </div>
@@ -474,14 +485,73 @@ function Lock() {
   return <svg viewBox="0 0 20 20" className="h-4 w-4 text-[#2F7A64]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></svg>;
 }
 
-function QuestionCard({ q, value, onAnswer }: { q: Question; value?: string | string[]; onAnswer: (v: string | string[]) => void }) {
+function QuestionCard({ q, value, onAnswer, onBack }: { q: Question; value?: string | string[]; onAnswer: (v: string | string[]) => void; onBack?: () => void }) {
+  if (q.type === "text") return <TextCard q={q} value={typeof value === "string" ? value : ""} onAnswer={onAnswer} onBack={onBack} />;
+  return <ChoiceCard q={q} value={value} onAnswer={onAnswer} />;
+}
+
+function TextCard({ q, value, onAnswer, onBack }: { q: Question; value: string; onAnswer: (v: string) => void; onBack?: () => void }) {
+  const [v, setV] = useState(value);
+  const [err, setErr] = useState(false);
+  const next = () => {
+    if (!q.optional && v.trim().length < 3) return setErr(true);
+    onAnswer(v.trim());
+  };
+  return (
+    <section className="rise mt-4 flex flex-1 flex-col">
+      <h1 className="text-[28px] leading-[1.2] md:text-[34px]">
+        {q.prompt} {!q.optional && <span className="text-coral">*</span>}
+      </h1>
+      {q.help && <p className="mt-3 text-[16px] text-ink-soft">{q.help}</p>}
+      <div className="mt-7 flex justify-end">
+        {err && (
+          <span className="pop inline-flex items-center gap-1.5 rounded-full bg-alert-wash px-3 py-1 text-[12.5px] font-medium text-alert">
+            <span className="grid h-4 w-4 place-items-center rounded-full bg-alert text-[10px] font-bold text-white">!</span> Wajib diisi
+          </span>
+        )}
+      </div>
+      <textarea
+        value={v}
+        onChange={(e) => {
+          setV(e.target.value);
+          if (err) setErr(false);
+        }}
+        rows={5}
+        maxLength={600}
+        placeholder={q.placeholder}
+        aria-invalid={err}
+        className={`mt-2 w-full resize-none rounded-[20px] border-2 bg-white px-5 py-4 text-[17px] leading-relaxed outline-none transition placeholder:text-ink/30 focus:border-ink ${err ? "border-alert" : "border-ink/15"}`}
+      />
+      <div className="mt-2 flex items-center justify-between text-[13px] text-ink-soft">
+        <span>{err ? <span className="text-alert">Tulis minimal satu kalimat singkat.</span> : "Jawaban ini membantu tim forMama memahami kondisi Mama."}</span>
+        <span className="tabular-nums">{v.length}/600</span>
+      </div>
+      <div className="mt-auto flex items-center justify-between gap-3 pt-10">
+        {onBack ? <BackBtn onClick={onBack} /> : <span />}
+        <div className="flex gap-3">
+        {q.optional && !v.trim() && (
+          <button onClick={() => onAnswer("")} className="inline-flex h-12 items-center rounded-full border border-ink/15 bg-white px-5 text-[15.5px] font-medium">Lewati</button>
+        )}
+        <button onClick={next} className="arrow-btn inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[15.5px] font-medium text-white">
+          Lanjut
+          <svg viewBox="0 0 20 20" className="arrow h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+        </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ChoiceCard({ q, value, onAnswer }: { q: Question; value?: string | string[]; onAnswer: (v: string | string[]) => void }) {
   const [multi, setMulti] = useState<string[]>(Array.isArray(value) ? value : []);
   const toggle = (v: string) =>
     setMulti((cur) => (v === "none" ? (cur.includes("none") ? [] : ["none"]) : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => x !== "none"), v]));
 
   return (
-    <section className="rise mt-8">
-      <h1 className="text-[28px] leading-[1.2] md:text-[32px]">{q.prompt}</h1>
+    <section className="rise mt-4">
+      <h1 className="text-[28px] leading-[1.2] md:text-[34px]">
+        {q.prompt} <span className="text-coral">*</span>
+      </h1>
       {q.help && <p className="mt-2 text-[15px] text-ink-soft">{q.help}</p>}
       <div className="mt-7 grid gap-3">
         {q.options.map((o) => {
