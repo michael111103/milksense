@@ -59,7 +59,7 @@ export function Report({ s, r, sample = false }: { s: Session; r: Result; sample
         items: [
           { id: "langkah", title: "Action plan lengkap", need: "advanced" },
           { id: "booster", title: "Bahan aktif ASI booster", need: "basic" },
-          { id: "produk", title: "Produk yang sesuai", need: "basic" },
+          { id: "produk", title: "Produk yang sesuai" },
         ],
       });
     g.push({
@@ -429,13 +429,13 @@ export function Report({ s, r, sample = false }: { s: Session; r: Result; sample
             )}
 
             {safe && (
-              <Section id="produk" title="Produk yang sesuai" locked={!can("basic") ? "basic" : undefined}>
+              <Section id="produk" title="Produk yang sesuai">
                 <div className="grid gap-3 md:grid-cols-3">
                   {["Status BPOM / izin negara asal", "Komposisi per sajian", "Label diverifikasi tim forMama"].map((t) => (
                     <div key={t} className="rounded-2xl border border-dashed border-ink/20 p-4 text-[14.5px] text-ink-soft">{t}</div>
                   ))}
                 </div>
-                <p className="mt-3 text-[14px] text-ink-soft">Daftar produk dari merek Indonesia dan luar negeri akan tampil di sini setelah database bahan aktif tervalidasi.</p>
+                <p className="mt-3 text-[14px] text-ink-soft">Segera hadir. Daftar produk tampil setelah database bahan aktif tervalidasi tim forMama. Produk dengan bahan serupa tidak dianggap setara: komposisi dan registrasinya dicek satu per satu.</p>
               </Section>
             )}
 

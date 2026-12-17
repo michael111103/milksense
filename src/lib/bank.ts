@@ -239,6 +239,23 @@ export const QUESTIONS: Question[] = [
       { v: "wearable", label: "Wearable / handsfree", flag: "pump_perf" },
     ],
   },
+  {
+    id: "pump_output",
+    module: "pumping",
+    prompt: "Berapa kira-kira hasil sekali pumping (kedua payudara)?",
+    help: "Perkiraan saja. Hasil pumping bukan ukuran pasti produksi ASI.",
+    type: "single",
+    tier: "basic",
+    version: 1,
+    when: hasPump,
+    options: [
+      { v: "lt30", label: "Kurang dari 30 ml" },
+      { v: "30to60", label: "30–60 ml" },
+      { v: "60to120", label: "60–120 ml" },
+      { v: "gt120", label: "Lebih dari 120 ml" },
+      { v: "unsure", label: "Tidak tahu / tidak dicatat" },
+    ],
+  },
   // 05 — maternal history
   {
     id: "meds",
@@ -298,6 +315,33 @@ export const QUESTIONS: Question[] = [
       { v: "thyroid", label: "Gangguan tiroid", flag: "hormonal" },
       { v: "diabetes", label: "Diabetes (termasuk diabetes saat hamil)", flag: "hormonal" },
       { v: "none", label: "Tidak ada" },
+    ],
+  },
+  {
+    id: "pregnancy",
+    module: "history",
+    prompt: "Selama kehamilan, apakah ada salah satu kondisi ini?",
+    type: "multi",
+    tier: "advanced",
+    version: 1,
+    options: [
+      { v: "preterm", label: "Si kecil lahir prematur (sebelum 37 minggu)", flag: "transfer" },
+      { v: "gdm", label: "Diabetes saat hamil", flag: "hormonal" },
+      { v: "preeclampsia", label: "Tekanan darah tinggi / preeklamsia", flag: "hormonal" },
+      { v: "none", label: "Tidak ada" },
+    ],
+  },
+  {
+    id: "prior_lactation",
+    module: "history",
+    prompt: "Bagaimana pengalaman menyusui Mama sebelumnya?",
+    type: "single",
+    tier: "advanced",
+    version: 1,
+    options: [
+      { v: "first", label: "Ini anak pertama" },
+      { v: "ok", label: "Lancar pada anak sebelumnya" },
+      { v: "low", label: "ASI juga terasa kurang pada anak sebelumnya", flag: "tissue" },
     ],
   },
   {
