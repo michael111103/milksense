@@ -32,7 +32,8 @@ const EVIDENCE: Record<Ingredient["evidence"], number> = { "sangat terbatas": 1,
 type Sec = { id: string; title: string; need?: Tier };
 type Group = { n: number; title: string; items: Sec[] };
 
-export function Report({ s, r, sample = false }: { s: Session; r: Result; sample?: boolean }) {
+export function Report({ s, r, sample = false, onClose }: { s: Session; r: Result; sample?: boolean; onClose?: () => void }) {
+  const modal = !!onClose;
   const safe = r.triage.level === "ok";
   const tier = s.tier;
   const main = useRef<HTMLDivElement>(null);
@@ -125,12 +126,12 @@ export function Report({ s, r, sample = false }: { s: Session; r: Result; sample
     : `Hasil MilkSense (${date}): ditemukan tanda yang perlu diperiksa tenaga kesehatan (${r.triage.reasons.join("; ")}).`;
 
   return (
-    <div className="report fixed inset-0 z-30 flex flex-col bg-white print:static print:block">
+    <div className={`report flex flex-col bg-white print:static print:block ${modal ? "h-full" : "fixed inset-0 z-30"}`}>
       {/* bilah atas */}
       <header className="flex h-[64px] shrink-0 items-center justify-between gap-3 border-b border-ink/[0.08] px-4 md:px-6 print:hidden">
         <div className="flex min-w-0 items-center gap-3">
           {sample && <span className="shrink-0 rounded-full border border-[#3FA58A]/40 bg-[#F0F8F4] px-3 py-1 text-[13px] font-medium text-[#2F7A64]">Contoh hasil</span>}
-          <span className="hidden sm:block"><Logo small /></span>
+          {!modal && <span className="hidden sm:block"><Logo small /></span>}
           <span className="truncate font-sans text-[17px] font-medium md:text-[19px]">{sample ? "Seperti ini hasil yang Mama dapat" : "Hasil MilkSense Mama"}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -139,7 +140,14 @@ export function Report({ s, r, sample = false }: { s: Session; r: Result; sample
               <IconDown /> Unduh PDF
             </button>
           )}
-          <Link href="/" aria-label="Tutup" className="grid h-10 w-10 place-items-center rounded-full bg-milk text-[20px] text-ink-soft hover:text-ink">×</Link>
+          {modal ? (
+            <>
+              <span className="hidden text-[13.5px] text-ink-soft md:block">Esc untuk tutup</span>
+              <button onClick={onClose} aria-label="Tutup" className="grid h-10 w-10 place-items-center rounded-full bg-milk text-[20px] text-ink-soft hover:text-ink">×</button>
+            </>
+          ) : (
+            <Link href="/" aria-label="Tutup" className="grid h-10 w-10 place-items-center rounded-full bg-milk text-[20px] text-ink-soft hover:text-ink">×</Link>
+          )}
         </div>
       </header>
 
@@ -514,7 +522,7 @@ export function Report({ s, r, sample = false }: { s: Session; r: Result; sample
             </Section>
           </div>
 
-          {sample && (
+          {sample && !modal && (
             <div className="sticky bottom-0 z-10 border-t border-ink/[0.08] bg-white/95 print:hidden px-4 py-3 backdrop-blur md:px-10">
               <div className="mx-auto flex max-w-[920px] items-center justify-between gap-3">
                 <p className="hidden text-[16px] sm:block">Mau hasil seperti ini untuk Mama?</p>
@@ -527,6 +535,15 @@ export function Report({ s, r, sample = false }: { s: Session; r: Result; sample
           )}
         </main>
       </div>
+      {modal && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-ink/[0.08] bg-milk/60 px-4 py-3 md:px-6 md:py-4">
+          <p className="hidden text-[16px] sm:block">Mau hasil seperti ini untuk Mama?</p>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <button onClick={onClose} className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-ink/15 bg-white px-5 text-[15px] font-medium sm:flex-none">Tutup</button>
+            <Link href="/cek" className="arrow-btn inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-white sm:flex-none">Buat hasil punyaku →</Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

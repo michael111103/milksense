@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Drop, Logo } from "@/components/brand";
 import { Arrow, Nav } from "@/components/landing/Nav";
+import { SampleModal } from "@/components/landing/SampleModal";
 import { Stage } from "@/components/landing/Stage";
 import { Reveal } from "@/components/Reveal";
 import { rupiah, TIERS } from "@/lib/tiers";
@@ -47,6 +48,7 @@ export default function Home() {
   return (
     <div className="overflow-x-clip">
       <Nav />
+      <SampleModal />
 
       {/* HERO */}
       <section className="relative px-5 pt-14 md:pt-20">
