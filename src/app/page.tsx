@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Drop, Logo } from "@/components/brand";
+import { Logo } from "@/components/brand";
 import { Arrow, Nav } from "@/components/landing/Nav";
 import { SampleModal } from "@/components/landing/SampleModal";
 import { Stage } from "@/components/landing/Stage";
@@ -135,15 +135,13 @@ export default function Home() {
             <h2 className={H2}>Tiga langkah, sekitar 3 menit untuk mulai</h2>
           </Reveal>
           <Reveal className="relative mt-16">
-            <div className="absolute left-[16.6%] right-[16.6%] top-[34px] hidden h-[2px] overflow-hidden rounded-full bg-ink/10 md:block" aria-hidden>
+            <div className="absolute left-[16.6%] right-[16.6%] top-[46px] hidden h-[2px] overflow-hidden rounded-full bg-ink/10 md:block" aria-hidden>
               <div className="bar-fill h-full bg-gradient-to-r from-coral via-[#F08BA6] to-[#B795E8]" />
             </div>
             <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
               {STEPS.map(([t, d], i) => (
                 <li key={t} className="relative text-center">
-                  <span className="relative mx-auto grid h-[70px] w-[70px] place-items-center rounded-full border border-ink/10 bg-white">
-                    <Drop className="h-8 w-6" level={(i + 1) / 3} />
-                  </span>
+                  <StepMark n={i + 1} />
                   <h3 className="mt-6 font-sans text-[21px] font-medium tracking-[-0.02em]">{t}</h3>
                   <p className="mx-auto mt-2 max-w-[300px] text-[15.5px] leading-relaxed text-ink-soft">{d}</p>
                 </li>
@@ -361,6 +359,27 @@ export default function Home() {
         <p className="mt-10 text-[13px] text-ink-soft">© 2026 forMama. Prototype: konten klinis masih contoh.</p>
       </footer>
     </div>
+  );
+}
+
+/** Angka langkah dalam cincin yang terisi bertahap: 1/3, 2/3, penuh. */
+function StepMark({ n }: { n: number }) {
+  const R = 40;
+  const C = 2 * Math.PI * R;
+  const color = ["#E9705F", "#E58BAE", "#A98BE6"][n - 1];
+  return (
+    <span className="relative mx-auto block h-[92px] w-[92px]">
+      <span className="absolute inset-[10px] rounded-full bg-white shadow-[0_14px_30px_-16px_rgba(27,23,29,0.35)]" />
+      <svg viewBox="0 0 92 92" className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx="46" cy="46" r={R} fill="none" stroke="rgba(27,23,29,0.08)" strokeWidth="3" />
+        <circle cx="46" cy="46" r={R} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(C * n) / 3 - (n === 3 ? 0 : 1)} ${C}`} />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center font-sans text-[34px] font-light leading-none tracking-[-0.04em]">{n}</span>
+      {(() => {
+        const a = ((-90 + 120 * n) * Math.PI) / 180;
+        return <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-[#F7F1EA]" style={{ background: color, left: 46 + R * Math.cos(a), top: 46 + R * Math.sin(a) }} />;
+      })()}
+    </span>
   );
 }
 

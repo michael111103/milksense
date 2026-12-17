@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Drop, Logo } from "@/components/brand";
+import { Logo } from "@/components/brand";
 import { activeQuestions, QUESTIONS, tierAllows, type Tier } from "@/lib/bank";
 import type { Result } from "@/lib/engine";
 import type { Ingredient } from "@/lib/knowledge";
@@ -266,7 +266,6 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                   <span className="blob print:hidden bottom-[-25%] right-[0%] h-[60%] w-[45%] bg-[#CDB9F5] [animation-delay:-3s]" />
                 </div>
                 <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/80 px-4 py-2 text-[13.5px] backdrop-blur">
-                  <Drop className="h-4 w-3" level={0.6} />
                   {facts.method && <b className="font-medium text-[#2F7A64]">{facts.method}</b>}
                   {facts.age && <span>Si kecil {facts.age.toLowerCase()}</span>}
                   <span className="text-ink-soft">{date}</span>
