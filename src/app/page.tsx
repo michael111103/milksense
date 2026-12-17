@@ -8,7 +8,6 @@ import { rupiah, TIERS } from "@/lib/tiers";
 
 const WA = "https://wa.me/6288297714426?text=" + encodeURIComponent("Halo forMama, saya mau tanya tentang MilkSense.");
 
-const CONCERNS = ["ASI terasa seret", "Hasil pumping sedikit", "Si kecil cepat lapar lagi", "Puting lecet saat menyusu", "Bingung pilih ASI booster", "Payudara terasa kosong", "Kembali kerja, ASI menurun", "Si kecil rewel saat menyusu"];
 
 const PAINS = [
   { t: "Langsung beli ASI booster", d: "Padahal penyebabnya sering ada di frekuensi dan cara pengosongan payudara, bukan di kurangnya booster.", i: "bottle" },
@@ -67,18 +66,18 @@ export default function Home() {
               Lihat contoh hasil
             </a>
           </div>
-          <div className="rise mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
-            <span className="flex -space-x-2.5" aria-hidden>
-              {["bg-[#FFD9C7]", "bg-[#F9C9D8]", "bg-[#E2D6F8]", "bg-[#D3EEDD]"].map((c, i) => (
-                <span key={c} className={`grid h-10 w-10 place-items-center rounded-full ring-2 ring-milk ${c}`}>
-                  <Drop className="h-5 w-4" level={[0.35, 0.55, 0.75, 1][i]} />
-                </span>
+          <div className="rise mt-8 flex flex-col items-center gap-2.5" style={{ animationDelay: "240ms" }}>
+            <span className="flex -space-x-3">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <img key={n} src={`/avatars/${n}.webp`} alt="" width={96} height={96} className="h-11 w-11 rounded-full object-cover ring-[3px] ring-milk" />
               ))}
             </span>
-            <span className="text-center sm:text-left">
-              <span className="block text-[15px] font-medium">Disusun bersama konselor laktasi forMama</span>
-              <span className="block text-[13.5px] text-ink-soft">± 3 menit · tanpa daftar dulu · cek keamanan selalu gratis</span>
+            <span className="flex gap-0.5 text-[#F2B43C]" aria-label="Bintang 5">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <svg key={n} viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden><path d="m10 1.8 2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8L10 1.8Z" /></svg>
+              ))}
             </span>
+            <p className="text-[15px] font-medium">Dirancang untuk Mama Indonesia bersama konselor laktasi forMama</p>
           </div>
         </div>
 
@@ -107,18 +106,6 @@ export default function Home() {
             </div>
           </Stage>
         </Reveal>
-      </section>
-
-      {/* KELUHAN */}
-      <section className="marquee-wrap mt-16 overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] md:mt-24" aria-label="Keluhan yang sering dialami">
-        <div className="marquee gap-3">
-          {[...CONCERNS, ...CONCERNS].map((c, i) => (
-            <span key={i} className="flex shrink-0 items-center gap-2.5 rounded-full border border-ink/10 bg-white px-5 py-2.5 text-[15px] text-ink-soft">
-              <Drop className="h-4 w-3" level={((i % 4) + 1) / 4} />
-              {c}
-            </span>
-          ))}
-        </div>
       </section>
 
       {/* MASALAH */}

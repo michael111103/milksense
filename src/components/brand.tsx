@@ -18,10 +18,8 @@ export function Drop({ className = "", fill = "#E97161", level = 1 }: { classNam
 
 export function Logo({ href = "/", small = false }: { href?: string; small?: boolean }) {
   return (
-    <Link href={href} className="inline-flex items-baseline gap-2" aria-label="MilkSense by forMama">
-      <Drop className={small ? "h-5 w-4 self-center" : "h-6 w-5 self-center"} level={0.55} />
+    <Link href={href} className="inline-flex items-center" aria-label="MilkSense">
       <span className={`font-serif font-semibold tracking-[-0.02em] text-ink ${small ? "text-[20px]" : "text-[24px]"}`}>MilkSense</span>
-      <span className="text-[13px] text-ink-soft">by forMama</span>
     </Link>
   );
 }
