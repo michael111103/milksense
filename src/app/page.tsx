@@ -315,7 +315,9 @@ export default function Home() {
             <details key={q} className="group rounded-[20px] border border-ink/[0.08] bg-white px-6 transition-colors open:bg-white hover:border-ink/20">
               <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 text-[16.5px] font-medium">
                 {q}
-                <span className="chev grid h-8 w-8 shrink-0 place-items-center rounded-full bg-milk text-[18px] transition-transform duration-300">+</span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-milk transition-transform duration-300 group-open:rotate-180" aria-hidden>
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="m5 7.5 5 5 5-5" /></svg>
+                </span>
               </summary>
               <p className="pb-6 pr-10 text-[15.5px] leading-relaxed text-ink-soft">{a}</p>
             </details>
