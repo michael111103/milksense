@@ -131,7 +131,7 @@ export default function Home() {
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {PAINS.map((p, i) => (
             <Reveal key={p.t} delay={i * 120} className="group rounded-[28px] border border-ink/[0.08] bg-white p-7 transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-35px_rgba(58,51,64,0.35)]">
-              <PainIcon kind={p.i} />
+              <img src={`/icons/${p.i}.webp`} alt="" width={160} height={160} loading="lazy" className="-ml-1.5 h-[96px] w-[96px] object-contain drop-shadow-[0_14px_18px_rgba(19,26,46,0.14)] transition-transform duration-500 [transition-timing-function:cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-1.5 group-hover:rotate-[-6deg] group-hover:scale-105" />
               <h3 className="mt-6 font-sans text-[21px] font-medium tracking-[-0.02em]">{p.t}</h3>
               <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">{p.d}</p>
             </Reveal>
@@ -415,18 +415,5 @@ function Check({ light = false }: { light?: boolean }) {
     <svg viewBox="0 0 20 20" className={`h-[18px] w-[18px] shrink-0 ${light ? "text-[#FFB596]" : "text-coral"}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M4.5 10.5l3.5 3.5 7.5-8" />
     </svg>
-  );
-}
-
-function PainIcon({ kind }: { kind: "bottle" | "chat" | "alert" }) {
-  const bg = { bottle: "bg-[#FFE8DC] text-[#0B5C5B]", chat: "bg-[#DCE8F5] text-[#2F5D8C]", alert: "bg-[#FFF0CC] text-[#9A6A10]" }[kind];
-  return (
-    <span className={`grid h-14 w-14 place-items-center rounded-2xl transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${bg}`}>
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {kind === "bottle" && <path d="M9 2h6M10 2v3l-2 3v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-3V2M8 12h8M8 16h8" />}
-        {kind === "chat" && <path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm16 4h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1v3l-3-3h-4" />}
-        {kind === "alert" && <path d="M12 3 2.5 20h19L12 3Zm0 6v5m0 3v.01" />}
-      </svg>
-    </span>
   );
 }
