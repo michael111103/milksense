@@ -77,3 +77,15 @@ export const IChevron = ({ className }: P) => (
 export const IUndo = ({ className }: P) => (
   <svg {...base(className)}><path d="M9 7 4.5 11.5 9 16" /><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2" /></svg>
 );
+export const IArrowUp = ({ className }: P) => (
+  <svg {...base(className)}><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></svg>
+);
+export const IArrowDown = ({ className }: P) => (
+  <svg {...base(className)}><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg>
+);
+export const IUpload = ({ className }: P) => (
+  <svg {...base(className)}><path d="M12 15V4" /><path d="m7.5 8.5 4.5-4.5 4.5 4.5" /><path d="M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" /></svg>
+);
+export const IPhone = ({ className }: P) => (
+  <svg {...base(className)}><path d="M5.5 4h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7L16 14l4 1.5v3A1.5 1.5 0 0 1 18.5 20 15 15 0 0 1 4 5.5 1.5 1.5 0 0 1 5.5 4Z" /></svg>
+);

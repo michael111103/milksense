@@ -4,8 +4,10 @@
  * Isi klinis final disusun & disetujui tim klinis forMama lewat admin.
  */
 export type Tier = "free" | "basic" | "advanced";
-export type Module = "onboarding" | "safety" | "method" | "dbf" | "pumping" | "history";
-export type Opt = { v: string; label: string; flag?: string; hint?: string };
+export type Module = string;
+export type Opt = { v: string; label: string; flag?: string; hint?: string; /** arahan khusus bila opsi tanda bahaya ini dipilih */ advice?: string };
+/** percabangan dalam bentuk data: tampil bila jawaban pertanyaan `q` termasuk salah satu `in` */
+export type Cond = { q: string; in: string[] };
 export type Question = {
   id: string;
   module: Module;
@@ -16,7 +18,9 @@ export type Question = {
   optional?: boolean;
   placeholder?: string;
   options: Opt[];
-  /** tampil bila kondisi ini terpenuhi */
+  /** percabangan (data, bisa diedit di admin) */
+  cond?: Cond | null;
+  /** tampil bila kondisi ini terpenuhi (diturunkan dari cond) */
   when?: (a: Answers) => boolean;
   /** paket minimal yang menanyakan pertanyaan ini */
   tier: Tier;
@@ -24,11 +28,12 @@ export type Question = {
 };
 export type Answers = Record<string, string | string[]>;
 
-const method = (a: Answers) => a.method as string | undefined;
-const hasDbf = (a: Answers) => method(a) === "dbf" || method(a) === "combo";
-const hasPump = (a: Answers) => method(a) === "pump" || method(a) === "combo";
+export const condFn = (c: Cond) => (a: Answers) => {
+  const v = a[c.q];
+  return (Array.isArray(v) ? v : v ? [v] : []).some((x) => c.in.includes(x));
+};
 
-export const MODULE_LABEL: Record<Module, string> = {
+export const MODULE_LABEL: Record<string, string> = {
   onboarding: "Tentang Mama",
   safety: "Cek keamanan",
   method: "Cara menyusui",
@@ -147,7 +152,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "free",
     version: 1,
-    when: hasDbf,
+    cond: { q: "method", in: ["dbf", "combo"] },
     options: [
       { v: "lt8", label: "Kurang dari 8 kali", flag: "removal" },
       { v: "8to12", label: "8–12 kali" },
@@ -161,7 +166,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "basic",
     version: 1,
-    when: hasDbf,
+    cond: { q: "method", in: ["dbf", "combo"] },
     options: [
       { v: "no", label: "Tidak nyeri" },
       { v: "start", label: "Nyeri sebentar di awal saja" },
@@ -175,7 +180,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "basic",
     version: 1,
-    when: hasDbf,
+    cond: { q: "method", in: ["dbf", "combo"] },
     options: [
       { v: "yes", label: "Ya, sering terdengar menelan" },
       { v: "rare", label: "Jarang", flag: "transfer" },
@@ -189,7 +194,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "advanced",
     version: 1,
-    when: hasDbf,
+    cond: { q: "method", in: ["dbf", "combo"] },
     options: [
       { v: "short", label: "Kurang dari 5 menit" },
       { v: "normal", label: "10–30 menit" },
@@ -204,7 +209,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "free",
     version: 1,
-    when: hasPump,
+    cond: { q: "method", in: ["pump", "combo"] },
     options: [
       { v: "lt6", label: "Kurang dari 6 kali", flag: "removal" },
       { v: "6to7", label: "6–7 kali" },
@@ -230,7 +235,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "basic",
     version: 1,
-    when: hasPump,
+    cond: { q: "method", in: ["pump", "combo"] },
     options: [
       { v: "yes", label: "Sudah diukur dan pas" },
       { v: "no", label: "Belum pernah diukur", flag: "flange" },
@@ -244,7 +249,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "basic",
     version: 1,
-    when: hasPump,
+    cond: { q: "method", in: ["pump", "combo"] },
     options: [
       { v: "ok", label: "Nyaman" },
       { v: "pain", label: "Sakit, perih, atau puting lecet", flag: "flange" },
@@ -257,7 +262,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "advanced",
     version: 1,
-    when: hasPump,
+    cond: { q: "method", in: ["pump", "combo"] },
     options: [
       { v: "double", label: "Elektrik double" },
       { v: "single", label: "Elektrik single" },
@@ -273,7 +278,7 @@ export const QUESTIONS: Question[] = [
     type: "single",
     tier: "basic",
     version: 1,
-    when: hasPump,
+    cond: { q: "method", in: ["pump", "combo"] },
     options: [
       { v: "lt30", label: "Kurang dari 30 ml" },
       { v: "30to60", label: "30–60 ml" },
@@ -398,6 +403,13 @@ export const QUESTIONS: Question[] = [
     ],
   },
 ];
+
+/** turunkan fungsi `when` dari data `cond` */
+export function hydrateQuestions(list: Question[]) {
+  for (const q of list) q.when = q.cond ? condFn(q.cond) : undefined;
+}
+hydrateQuestions(QUESTIONS);
+export const moduleLabel = (m: string) => MODULE_LABEL[m] ?? m;
 
 export const TIER_ORDER: Tier[] = ["free", "basic", "advanced"];
 export const tierAllows = (has: Tier, need: Tier) => TIER_ORDER.indexOf(has) >= TIER_ORDER.indexOf(need);

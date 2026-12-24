@@ -22,9 +22,9 @@ export type Triage = { level: "urgent" | "soon" | "ok"; reasons: string[] };
 export function triage(a: Answers): Triage {
   const reasons: string[] = [];
   let level: Triage["level"] = "ok";
-  for (const id of ["rf_baby", "rf_mother"]) {
-    const q = QUESTIONS.find((x) => x.id === id)!;
-    const vals = (a[id] as string[] | undefined) ?? [];
+  for (const q of QUESTIONS.filter((x) => x.module === "safety")) {
+    const raw = a[q.id];
+    const vals = Array.isArray(raw) ? raw : raw ? [raw] : [];
     for (const v of vals) {
       const o = q.options.find((x) => x.v === v);
       if (o?.flag === "urgent") {

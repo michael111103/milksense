@@ -3,7 +3,7 @@
  * Merek, komposisi dan registrasi final diisi & diverifikasi tim forMama (template tab "Produk").
  * Setiap bahan di komposisi merujuk ke id bahan aktif di knowledge base.
  */
-export type ProductForm = "Kapsul" | "Tablet" | "Minuman serbuk" | "Minuman siap minum" | "Cookies" | "Teh";
+export type ProductForm = string;
 export type Product = {
   id: string;
   brand: string;
@@ -18,6 +18,8 @@ export type Product = {
   unreviewed?: string[];
   serving: string;
   howTo: string;
+  link?: string;
+  note?: string;
   verified: boolean;
 };
 

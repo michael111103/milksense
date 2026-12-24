@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Logo, PrototypeNote } from "@/components/brand";
-import { activeQuestions, MODULE_LABEL, type Answers, type Question } from "@/lib/bank";
+import { Logo } from "@/components/brand";
+import { PrototypeNote } from "@/components/PrototypeNote";
+import { activeQuestions, moduleLabel, type Answers, type Question } from "@/lib/bank";
 import { isEmail, suggestEmail } from "@/lib/email";
 import { triage } from "@/lib/engine";
 import { clearSession, emptySession, loadSession, saveSession, type Session } from "@/lib/store";
@@ -88,7 +89,7 @@ export function Flow() {
     );
 
   const go = (i: number) => update({ ...s, step: i });
-  const label = card.kind === "q" ? MODULE_LABEL[card.q.module] : card.kind === "email" ? "Kirim hasil" : "Cek terakhir";
+  const label = card.kind === "q" ? moduleLabel(card.q.module) : card.kind === "email" ? "Kirim hasil" : "Cek terakhir";
 
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-[720px] flex-col px-5 pb-8 pt-5">

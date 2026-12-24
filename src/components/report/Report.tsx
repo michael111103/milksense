@@ -7,6 +7,8 @@ import { activeQuestions, QUESTIONS, tierAllows, type Tier } from "@/lib/bank";
 import type { Result } from "@/lib/engine";
 import type { Ingredient } from "@/lib/knowledge";
 import type { Product } from "@/lib/products";
+import { REFERRALS } from "@/lib/content";
+import { useContentVersion } from "@/components/ContentProvider";
 import { clearSession, type Session } from "@/lib/store";
 import { tierName } from "@/lib/tiers";
 
@@ -28,7 +30,7 @@ const GENERIC = [
   { t: "Catat popok basah dan sesi harian selama seminggu", d: "Catatan ini membantu konselor membaca kondisi Mama dengan cepat.", level: "Mudah" as const },
   { t: "Jadwalkan penilaian langsung bila ASI tetap terasa kurang", d: "Ada penyebab yang hanya terlihat lewat pengamatan langsung.", level: "Sedang" as const },
 ];
-const EVIDENCE: Record<Ingredient["evidence"], number> = { "sangat terbatas": 1, rendah: 2, "rendah–sedang": 3 };
+const EVIDENCE: Record<string, number> = { "belum ada bukti": 1, "sangat terbatas": 1, terbatas: 2, rendah: 2, "rendah–sedang": 3, sedang: 3, kuat: 4 };
 
 type Sec = { id: string; title: string; need?: Tier };
 type Group = { n: number; title: string; items: Sec[] };
@@ -121,6 +123,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
   const date = new Date(s.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
   const shortDate = new Date(s.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
   const can = (need?: Tier) => !need || tierAllows(tier, need);
+  const cv = useContentVersion();
   const summary = safe
     ? r.factors.length
       ? `Hasil MilkSense (${date}): ${facts.method ?? "cara menyusui belum diisi"}. Kemungkinan faktor: ${r.factors.map((f) => f.title.toLowerCase()).join("; ")}.`
@@ -354,7 +357,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                   ["Mama", s.answers.rf_mother],
                 ].map(([who, ans]) => {
                   const arr = (Array.isArray(ans) ? ans : ans ? [ans] : []) as string[];
-                  const q = QUESTIONS.find((x) => x.id === (who === "Mama" ? "rf_mother" : "rf_baby"))!;
+                  const q = QUESTIONS.find((x) => x.id === (who === "Mama" ? "rf_mother" : "rf_baby"));
                   const flags = arr.filter((v) => v !== "none");
                   return (
                     <div key={who as string} className={`rounded-[22px] p-5 ${flags.length ? "bg-amber-wash" : "bg-[#F0F8F4]"}`}>
@@ -363,8 +366,11 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                         {who as string}
                       </p>
                       <p className="mt-2 text-[15px] leading-relaxed">
-                        {flags.length ? flags.map((v) => q.options.find((o) => o.v === v)?.label).join("; ") : "Tidak ada tanda bahaya dari jawaban Mama."}
+                        {flags.length ? flags.map((v) => q?.options.find((o) => o.v === v)?.label ?? v).join("; ") : "Tidak ada tanda bahaya dari jawaban Mama."}
                       </p>
+                      {flags.map((v) => q?.options.find((o) => o.v === v)?.advice).filter(Boolean).map((t) => (
+                        <p key={t} className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#6B4510]">{t}</p>
+                      ))}
                     </div>
                   );
                 })}
@@ -480,18 +486,30 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
             {/* 4. TINDAK LANJUT */}
             <Section id="bantuan" chip={`${safe ? "04" : "03"} Tindak lanjut`} title="Kapan perlu bantuan segera">
               <div className="grid gap-3 md:grid-cols-2">
-                {[
-                  ["Si kecil sangat lemas atau sulit dibangunkan", "urgent"],
-                  ["Popok basah kurang dari 6 kali sehari", "soon"],
-                  ["Mama demam, payudara merah dan sangat nyeri", "soon"],
-                  ["Mama merasa sangat sedih atau cemas berkepanjangan", "soon"],
-                ].map(([t, l]) => (
+                {helpSigns().map(([t, l]) => (
                   <div key={t} className="flex items-start gap-3 rounded-2xl border border-ink/[0.08] p-4">
                     <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white ${l === "urgent" ? "bg-alert" : "bg-amber"}`}>!</span>
                     <span className="text-[15px] leading-snug">{t}<span className="block text-[13px] text-ink-soft">{l === "urgent" ? "Segera ke IGD / 112" : "Periksa dalam 24 jam"}</span></span>
                   </div>
                 ))}
               </div>
+              {REFERRALS.length > 0 && (
+                <div className="mt-5">
+                  <p className="text-[15px] font-medium">Kontak yang bisa Mama hubungi</p>
+                  <div className="mt-3 grid gap-3 md:grid-cols-2">
+                    {REFERRALS.map((c) => (
+                      <div key={c.id} className="rounded-2xl bg-coral-wash/60 p-4 text-[14.5px]">
+                        <p className="font-medium">{c.name}</p>
+                        <p className="text-[13px] text-ink-soft">{[c.kind, c.hours].filter(Boolean).join(" · ")}</p>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                          {c.phone && <a href={`https://wa.me/${c.phone.replace(/\D/g, "").replace(/^0/, "62")}`} className="font-medium text-coral-deep underline underline-offset-2">{c.phone}</a>}
+                          {c.link && <a href={c.link} target="_blank" rel="noreferrer" className="font-medium text-coral-deep underline underline-offset-2">Buka tautan</a>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </Section>
 
             {safe && (
@@ -563,7 +581,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                     </button>
                   </p>
                 )}
-                <p className="rounded-xl bg-amber-wash px-3 py-2 text-amber print:hidden">Prototype: pertanyaan, aturan, dan data bahan aktif masih contoh. Pengiriman PDF ke email aktif di versi MVP.</p>
+                {cv === 0 && <p className="rounded-xl bg-amber-wash px-3 py-2 text-amber print:hidden">Prototype: pertanyaan, aturan, dan data bahan aktif masih contoh. Pengiriman PDF ke email aktif di versi MVP.</p>}
               </div>
             </Section>
           </div>
@@ -702,8 +720,8 @@ function Bar({ w, className, delay = 0 }: { w: number; className: string; delay?
 function Rhythm({ s }: { s: Session }) {
   const a = s.answers;
   const rows: { label: string; now: number; text: string }[] = [];
-  if (a.dbf_freq) rows.push({ label: "Menyusu langsung", now: { lt8: 6, "8to12": 10, gt12: 12 }[a.dbf_freq as string] ?? 0, text: QUESTIONS.find((q) => q.id === "dbf_freq")!.options.find((o) => o.v === a.dbf_freq)?.label ?? "" });
-  if (a.pump_freq) rows.push({ label: "Pumping", now: { lt6: 5, "6to7": 7, ge8: 9 }[a.pump_freq as string] ?? 0, text: QUESTIONS.find((q) => q.id === "pump_freq")!.options.find((o) => o.v === a.pump_freq)?.label ?? "" });
+  if (a.dbf_freq) rows.push({ label: "Menyusu langsung", now: { lt8: 6, "8to12": 10, gt12: 12 }[a.dbf_freq as string] ?? 0, text: (QUESTIONS.find((q) => q.id === "dbf_freq")?.options ?? []).find((o) => o.v === a.dbf_freq)?.label ?? "" });
+  if (a.pump_freq) rows.push({ label: "Pumping", now: { lt6: 5, "6to7": 7, ge8: 9 }[a.pump_freq as string] ?? 0, text: (QUESTIONS.find((q) => q.id === "pump_freq")?.options ?? []).find((o) => o.v === a.pump_freq)?.label ?? "" });
   if (!rows.length) return <p className="rounded-[22px] bg-cream p-5 text-[15px]">Pola belum bisa ditampilkan karena frekuensi belum diisi.</p>;
   const total = a.method === "combo" ? Math.min(14, rows.reduce((x, y) => x + y.now, 0) * 0.65) : rows[0].now;
   return (
@@ -764,7 +782,7 @@ function Step({ i, t, d, level }: { i: number; t: string; d: string; level: stri
 }
 
 function Booster({ g }: { g: Ingredient }) {
-  const lv = EVIDENCE[g.evidence];
+  const lv = EVIDENCE[g.evidence.toLowerCase()] ?? 1;
   return (
     <article className="rounded-[22px] border border-ink/[0.08] p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -780,8 +798,8 @@ function Booster({ g }: { g: Ingredient }) {
           <p className="mt-1 text-[13px] font-medium capitalize text-[#2F7A64]">{g.evidence}</p>
         </div>
       </div>
-      <p className="mt-4 text-[15.5px] leading-relaxed">{g.summary}</p>
-      <div className="mt-5 grid gap-3 md:grid-cols-2">
+      {g.summary && <p className="mt-4 text-[15.5px] leading-relaxed">{g.summary}</p>}
+      {(g.pros.length > 0 || g.cons.length > 0) && <div className="mt-5 grid gap-3 md:grid-cols-2">
         <div className="rounded-2xl bg-[#F0F8F4] p-4">
           <p className="text-[14px] font-medium text-[#2F7A64]">✓ Pertimbangan</p>
           <ul className="mt-2 space-y-1 text-[14.5px]">{g.pros.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -790,10 +808,11 @@ function Booster({ g }: { g: Ingredient }) {
           <p className="text-[14px] font-medium text-coral-deep">✕ Keterbatasan</p>
           <ul className="mt-2 space-y-1 text-[14.5px]">{g.cons.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
-      </div>
-      <p className="mt-4 text-[14.5px]"><b className="font-medium">Efek samping yang mungkin:</b> <span className="text-ink-soft">{g.sideEffects.join(", ")}</span></p>
-      <p className="mt-3 rounded-xl bg-amber-wash px-4 py-3 text-[14.5px] text-amber">{g.stopWhen}</p>
-      <p className="mt-3 text-[12.5px] text-ink-soft">Referensi: {g.refs.join(", ")}</p>
+      </div>}
+      {g.sideEffects.length > 0 && <p className="mt-4 text-[14.5px]"><b className="font-medium">Efek samping yang mungkin:</b> <span className="text-ink-soft">{g.sideEffects.join(", ")}</span></p>}
+      {g.interactions && <p className="mt-2 text-[14.5px]"><b className="font-medium">Interaksi dengan obat:</b> <span className="text-ink-soft">{g.interactions}</span></p>}
+      {g.stopWhen && <p className="mt-3 rounded-xl bg-amber-wash px-4 py-3 text-[14.5px] text-amber">{g.stopWhen}</p>}
+      {g.refs.length > 0 && <p className="mt-3 text-[12.5px] text-ink-soft">Referensi: {g.refs.join(", ")}</p>}
     </article>
   );
 }
@@ -921,10 +940,27 @@ function ProductCard({ p, via }: { p: Product; via: string[] }) {
       <p className="mt-3 text-[14px]"><span className="text-ink-soft">Cocok karena mengandung</span> <b className="font-medium">{via.join(" dan ").toLowerCase()}</b></p>
       <dl className="mt-3 grid grid-cols-[110px_1fr] gap-y-1.5 text-[13.5px]">
         <dt className="text-ink-soft">Bentuk</dt><dd>{p.form}</dd>
-        <dt className="text-ink-soft">Per sajian</dt><dd>{p.serving}: {p.composition.map((c) => c.amount).join(" + ")}</dd>
-        <dt className="text-ink-soft">Aturan pakai</dt><dd>{p.howTo}</dd>
-        <dt className="text-ink-soft">Izin edar</dt><dd>{p.reg} · {p.origin}</dd>
+        <dt className="text-ink-soft">Per sajian</dt><dd>{p.composition.map((c) => c.amount).filter(Boolean).join(" + ") || "-"}</dd>
+        {p.howTo && <><dt className="text-ink-soft">Aturan pakai</dt><dd>{p.howTo}</dd></>}
+        {(p.reg || p.origin) && <><dt className="text-ink-soft">Izin edar</dt><dd>{[p.reg, p.origin].filter(Boolean).join(" · ")}</dd></>}
       </dl>
+      {p.link && <a href={p.link} target="_blank" rel="noreferrer" className="mt-4 self-start text-[14px] font-medium text-coral-deep underline underline-offset-2">Lihat produk</a>}
     </article>
   );
+}
+
+/** tanda bahaya dari konten aktif (opsi pertanyaan cek keamanan), dengan cadangan bawaan */
+function helpSigns(): [string, string][] {
+  const fromBank = QUESTIONS.filter((q) => q.module === "safety")
+    .flatMap((q) => q.options.filter((o) => o.flag === "urgent" || o.flag === "soon").map((o) => [o.label, o.flag!] as [string, string]))
+    .sort((a, b) => (a[1] === "urgent" ? 0 : 1) - (b[1] === "urgent" ? 0 : 1))
+    .slice(0, 6);
+  return fromBank.length
+    ? fromBank
+    : [
+        ["Si kecil sangat lemas atau sulit dibangunkan", "urgent"],
+        ["Popok basah kurang dari 6 kali sehari", "soon"],
+        ["Mama demam, payudara merah dan sangat nyeri", "soon"],
+        ["Mama merasa sangat sedih atau cemas berkepanjangan", "soon"],
+      ];
 }

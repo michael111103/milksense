@@ -7,7 +7,8 @@ export type Ingredient = {
   id: string;
   name: string;
   synonyms: string[];
-  evidence: "rendah" | "rendah–sedang" | "sangat terbatas";
+  /** tingkat bukti: "Kuat" | "Sedang" | "Terbatas" | "Belum ada bukti" (atau label lama) */
+  evidence: string;
   summary: string;
   pros: string[];
   cons: string[];
@@ -15,6 +16,9 @@ export type Ingredient = {
   /** flag kontraindikasi dari question bank */
   contraindications: { flag: string; reason: string }[];
   stopWhen: string;
+  /** catatan bebas dari tim klinis */
+  contraText?: string;
+  interactions?: string;
   refs: string[];
   reviewedAt: string;
   status: "draft" | "review" | "approved";
