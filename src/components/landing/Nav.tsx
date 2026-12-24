@@ -22,10 +22,10 @@ export function Nav() {
           <a href="#paket" className="transition-colors hover:text-ink">Paket</a>
           <a href="#faq" className="transition-colors hover:text-ink">FAQ</a>
         </nav>
-        <Link href="/cek" className="arrow-btn glass-teal inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14.5px] font-medium text-white sm:px-5">
-          <span className="hidden sm:inline">Mulai Milk Check</span>
-          <span className="sm:hidden">Mulai</span>
-          <Arrow />
+        <Link href="/cek" className="glass-teal relative inline-flex h-10 items-center overflow-hidden rounded-full px-5 text-[14.5px] font-medium text-white">
+          <span className="shine" aria-hidden />
+          <span className="relative hidden sm:inline">Mulai Milk Check</span>
+          <span className="relative sm:hidden">Mulai</span>
         </Link>
       </div>
     </header>

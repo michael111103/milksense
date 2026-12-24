@@ -3,6 +3,8 @@ import { Logo } from "@/components/brand";
 import { Arrow, Nav } from "@/components/landing/Nav";
 import { SampleModal } from "@/components/landing/SampleModal";
 import { Stage } from "@/components/landing/Stage";
+import { Steps } from "@/components/landing/Steps";
+import { RotatingWord } from "@/components/landing/RotatingWord";
 import { Reveal } from "@/components/Reveal";
 import { rupiah, TIERS } from "@/lib/tiers";
 
@@ -55,14 +57,14 @@ export default function Home() {
       <section className="relative px-5 pt-14 md:pt-20">
         <div className="mx-auto max-w-[980px] text-center">
           <h1 className="rise font-sans text-[40px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[56px] md:text-[76px]">
-            Pahami kenapa <span className="milk-text">ASI terasa kurang</span>, sebelum beli booster.
+            Pahami kenapa ASI terasa <RotatingWord words={["kurang", "seret", "sedikit"]} />, sebelum beli <span className="md:block">booster.</span>
           </h1>
           <p className="rise mx-auto mt-6 max-w-[620px] text-[17px] leading-relaxed text-ink-soft md:text-[19px]" style={{ animationDelay: "90ms" }}>
             MilkSense menanyakan cara Mama menyusui atau pumping, lalu menyusun kemungkinan penyebab, langkah yang bisa dicoba, dan bahan aktif yang aman untuk kondisi Mama.
           </p>
           <div className="rise mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center" style={{ animationDelay: "170ms" }}>
             <Link href="/cek" className="arrow-btn glass-teal inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full px-7 text-[16.5px] font-medium text-white sm:w-auto">
-              Mulai Milk Check gratis <Arrow />
+              Mulai Milk Check gratis <Arrow className="arrow-nudge h-4 w-4" />
             </Link>
             <a href="/contoh" className="glass-clear inline-flex h-[54px] w-full items-center justify-center rounded-full px-7 text-[16.5px] font-medium sm:w-auto">
               Lihat contoh hasil
@@ -143,20 +145,7 @@ export default function Home() {
           <Reveal className="mx-auto max-w-[700px] text-center">
             <h2 className={H2}>Tiga langkah, sekitar 3 menit untuk mulai</h2>
           </Reveal>
-          <Reveal className="relative mt-16">
-            <div className="absolute left-[16.6%] right-[16.6%] top-[46px] hidden h-[2px] overflow-hidden rounded-full bg-ink/10 md:block" aria-hidden>
-              <div className="bar-fill h-full bg-gradient-to-r from-coral via-[#FF9F7A] to-[#8FB6E3]" />
-            </div>
-            <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-              {STEPS.map(([t, d], i) => (
-                <li key={t} className="relative text-center">
-                  <StepMark n={i + 1} />
-                  <h3 className="mt-6 font-sans text-[21px] font-medium tracking-[-0.02em]">{t}</h3>
-                  <p className="mx-auto mt-2 max-w-[300px] text-[15.5px] leading-relaxed text-ink-soft">{d}</p>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
+          <Steps steps={STEPS as [string, string][]} />
           <div className="mt-14 text-center">
             <Link href="/cek" className="arrow-btn inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-7 text-[16px] font-medium text-white transition hover:bg-[#000000]">
               Mulai jawab pertanyaan <Arrow />
@@ -376,26 +365,6 @@ export default function Home() {
 }
 
 /** Angka langkah dalam cincin yang terisi bertahap: 1/3, 2/3, penuh. */
-function StepMark({ n }: { n: number }) {
-  const R = 40;
-  const C = 2 * Math.PI * R;
-  const color = ["#127C7A", "#FF9F7A", "#A98BE6"][n - 1];
-  return (
-    <span className="relative mx-auto block h-[92px] w-[92px]">
-      <span className="absolute inset-[10px] rounded-full bg-white shadow-[0_14px_30px_-16px_rgba(27,23,29,0.35)]" />
-      <svg viewBox="0 0 92 92" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="46" cy="46" r={R} fill="none" stroke="rgba(27,23,29,0.08)" strokeWidth="3" />
-        <circle cx="46" cy="46" r={R} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(C * n) / 3 - (n === 3 ? 0 : 1)} ${C}`} />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center font-sans text-[34px] font-light leading-none tracking-[-0.04em]">{n}</span>
-      {(() => {
-        const a = ((-90 + 120 * n) * Math.PI) / 180;
-        return <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-[#EDF1F6]" style={{ background: color, left: 46 + R * Math.cos(a), top: 46 + R * Math.sin(a) }} />;
-      })()}
-    </span>
-  );
-}
-
 function Stars({ small = false }: { small?: boolean }) {
   return (
     <span className="flex gap-0.5 text-[#F2B43C]" aria-label="Bintang 5">
