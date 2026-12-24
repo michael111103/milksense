@@ -164,9 +164,8 @@ export function Flow() {
           onBack={() => go(idx - 1)}
           onDone={() => {
             const paidAlready = s.tier === "free" || s.paid.includes(s.tier);
-            // Prototype: belum ada payment gateway, jadi konfirmasi langsung membuka hasil.
-            if (!paidAlready) saveSession({ ...s, paid: [...s.paid, s.tier], step: -1 });
-            router.push("/hasil");
+            // Paket berbayar lewat halaman pembayaran (prototype: simulasi payment gateway), lalu ke hasil.
+            router.push(paidAlready ? "/hasil" : "/bayar");
           }}
         />
       )}
