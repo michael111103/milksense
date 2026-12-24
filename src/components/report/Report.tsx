@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand";
 import { activeQuestions, QUESTIONS, tierAllows, type Tier } from "@/lib/bank";
 import type { Result } from "@/lib/engine";
 import type { Ingredient } from "@/lib/knowledge";
+import type { Product } from "@/lib/products";
 import { clearSession, type Session } from "@/lib/store";
 import { tierName } from "@/lib/tiers";
 
@@ -451,13 +452,28 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
             )}
 
             {safe && (
-              <Section id="produk" title="Produk yang sesuai">
-                <div className="grid gap-3 md:grid-cols-3">
-                  {["Status BPOM / izin negara asal", "Komposisi per sajian", "Label diverifikasi tim forMama"].map((t) => (
-                    <div key={t} className="rounded-2xl border border-dashed border-ink/20 p-4 text-[14.5px] text-ink-soft">{t}</div>
-                  ))}
-                </div>
-                <p className="mt-3 text-[14px] text-ink-soft">Segera hadir. Daftar produk tampil setelah database bahan aktif tervalidasi tim forMama. Produk dengan bahan serupa tidak dianggap setara: komposisi dan registrasinya dicek satu per satu.</p>
+              <Section id="produk" title="Produk yang sesuai" locked={!can("basic") ? "basic" : undefined}>
+                {r.products.length ? (
+                  <>
+                    <p className="text-[15px] leading-relaxed text-ink-soft">Produk di bawah ini mengandung bahan aktif yang lolos pengecekan keamanan untuk Mama. Komposisi setiap produk dicek satu per satu, jadi produk dengan bahan serupa belum tentu ikut tampil.</p>
+                    <div className="mt-4 grid gap-3 md:grid-cols-2">
+                      {r.products.map(({ product: p, via }) => <ProductCard key={p.id} p={p} via={via} />)}
+                    </div>
+                  </>
+                ) : (
+                  <p className="rounded-[22px] bg-cream p-5 text-[15.5px] leading-relaxed">{r.noMatchReason ?? "Belum ada produk yang sesuai untuk kondisi Mama."}</p>
+                )}
+                {r.products.length > 0 && r.productsExcluded.length > 0 && (
+                  <div className="mt-4 rounded-[22px] border border-coral/25 bg-coral-wash/50 p-5">
+                    <p className="text-[15px] font-medium text-coral-deep">Produk yang tidak disarankan untuk Mama</p>
+                    <ul className="mt-3 space-y-2 text-[14.5px]">
+                      {r.productsExcluded.map(({ product: p, reason }) => (
+                        <li key={p.id}><b className="font-medium">{p.brand}, {p.name}</b> <span className="text-ink-soft">· {reason}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <p className="mt-3 text-[13px] text-ink-soft">Data produk masih contoh untuk demo. Daftar final disusun dan diverifikasi tim forMama. Bacalah label kemasan dan konsultasikan dengan tenaga kesehatan sebelum mengonsumsi.</p>
               </Section>
             )}
 
@@ -889,5 +905,26 @@ function ShareBtn({ text }: { text: string }) {
     >
       <IconShare /> <span className="hidden sm:inline">{ok ? "Tersalin" : "Bagikan"}</span>
     </button>
+  );
+}
+
+function ProductCard({ p, via }: { p: Product; via: string[] }) {
+  return (
+    <article className="flex flex-col rounded-[22px] border border-ink/[0.08] bg-white/70 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-ink-soft">{p.brand}</p>
+          <h3 className="text-[18px] font-semibold tracking-[-0.02em]">{p.name}</h3>
+        </div>
+        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium ${p.verified ? "bg-coral-wash text-coral-deep" : "bg-ink/[0.06] text-ink-soft"}`}>{p.verified ? "Diverifikasi forMama" : "Menunggu verifikasi"}</span>
+      </div>
+      <p className="mt-3 text-[14px]"><span className="text-ink-soft">Cocok karena mengandung</span> <b className="font-medium">{via.join(" dan ").toLowerCase()}</b></p>
+      <dl className="mt-3 grid grid-cols-[110px_1fr] gap-y-1.5 text-[13.5px]">
+        <dt className="text-ink-soft">Bentuk</dt><dd>{p.form}</dd>
+        <dt className="text-ink-soft">Per sajian</dt><dd>{p.serving}: {p.composition.map((c) => c.amount).join(" + ")}</dd>
+        <dt className="text-ink-soft">Aturan pakai</dt><dd>{p.howTo}</dd>
+        <dt className="text-ink-soft">Izin edar</dt><dd>{p.reg} · {p.origin}</dd>
+      </dl>
+    </article>
   );
 }

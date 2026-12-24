@@ -1,5 +1,6 @@
 import { QUESTIONS, type Answers, type Tier } from "./bank";
 import { INGREDIENTS, RULES, type Ingredient, type Rule } from "./knowledge";
+import { PRODUCTS, type Product } from "./products";
 
 /** Kumpulkan semua flag dari jawaban. */
 export function flagsOf(a: Answers): Set<string> {
@@ -46,6 +47,10 @@ export type Result = {
   matched: Ingredient[];
   needInfo: boolean;
   noMatchReason?: string;
+  /** produk yang komposisinya lolos pengecekan, beserta bahan yang cocok */
+  products: { product: Product; via: string[] }[];
+  /** produk yang tidak disarankan, beserta alasannya */
+  productsExcluded: { product: Product; reason: string }[];
   ruleVersion: string;
 };
 
@@ -72,5 +77,37 @@ export function evaluate(a: Answers, tier: Tier): Result {
     }
     if (!matched.length) noMatchReason = "Belum ada bahan aktif yang sesuai dengan kondisi Mama.";
   }
-  return { tier, triage: t, factors, excluded, matched: matched.slice(0, 3), needInfo, noMatchReason, ruleVersion: "rules v0.1 (contoh)" };
+  const pm = matchProducts(matched, excluded);
+  return { tier, triage: t, factors, excluded, matched: matched.slice(0, 3), needInfo, noMatchReason, ...pm, ruleVersion: "rules v0.1 (contoh)" };
+}
+
+const ING = new Map(INGREDIENTS.map((g) => [g.id, g]));
+
+/**
+ * Product matching: produk direkomendasikan hanya bila SEMUA bahan aktifnya sudah dinilai,
+ * tidak ada yang dikecualikan untuk Mama, dan minimal satu bahannya lolos pengecekan.
+ * Produk dengan bahan serupa tidak dianggap setara: setiap komposisi dicek satu per satu.
+ */
+export function matchProducts(matched: Ingredient[], excluded: Result["excluded"]) {
+  const products: Result["products"] = [];
+  const productsExcluded: Result["productsExcluded"] = [];
+  if (!matched.length) return { products, productsExcluded };
+  const ok = new Set(matched.map((g) => g.id));
+  const bad = new Map(excluded.map((x) => [x.ingredient.id, x]));
+  for (const p of PRODUCTS) {
+    const hit = p.composition.map((c) => bad.get(c.ing)).find(Boolean);
+    if (hit) {
+      productsExcluded.push({ product: p, reason: `Mengandung ${hit.ingredient.name.toLowerCase()}. ${hit.reason}` });
+      continue;
+    }
+    const unknown = [...(p.unreviewed ?? []), ...p.composition.filter((c) => !ING.has(c.ing)).map((c) => c.ing)];
+    if (unknown.length) {
+      productsExcluded.push({ product: p, reason: `Mengandung bahan yang belum dinilai tim forMama: ${unknown.join(", ").toLowerCase()}` });
+      continue;
+    }
+    const via = p.composition.filter((c) => ok.has(c.ing)).map((c) => ING.get(c.ing)!.name);
+    if (via.length) products.push({ product: p, via });
+  }
+  products.sort((a, b) => Number(b.product.verified) - Number(a.product.verified) || a.product.composition.length - b.product.composition.length);
+  return { products: products.slice(0, 4), productsExcluded };
 }

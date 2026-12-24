@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MODULE_LABEL, QUESTIONS, type Module, type Question } from "@/lib/bank";
 import { INGREDIENTS, RULES, type Rule } from "@/lib/knowledge";
+import { PRODUCTS as DB_PRODUCTS } from "@/lib/products";
 import {
   IAlert, IBell, IBox, ICheck, IChevron, IClipboard, IClose, IEye, IHeartMsg, IHistory, IHome, ILeaf, IMenu,
   IOut, IPlus, IQuestion, ISearch, IShield, IStamp, IStar, IUndo, IUsers,
@@ -44,11 +45,10 @@ const ASSESS = [
   { id: "A-1038", tier: "Booster Match", status: "Selesai", method: "DBF", factors: 2, safety: "Aman", at: "17 Des 08.14" },
   { id: "A-1037", tier: "Milk Check", status: "Dihentikan", method: "Kombinasi", factors: 0, safety: "Segera ke IGD", at: "16 Des 22.40" },
 ];
-const PRODUCTS = [
-  { id: "P-01", brand: "Contoh Merek A", name: "Kapsul daun kelor", origin: "Indonesia", reg: "BPOM", ingredients: ["Daun kelor"], verified: true },
-  { id: "P-02", brand: "Contoh Merek B", name: "Teh pelancar ASI", origin: "Indonesia", reg: "BPOM", ingredients: ["Fenugreek", "Daun kelor"], verified: false },
-  { id: "P-03", brand: "Contoh Merek C", name: "Lactation capsules", origin: "Amerika Serikat", reg: "Izin negara asal", ingredients: ["Fenugreek"], verified: false },
-];
+const PRODUCTS = DB_PRODUCTS.map((p) => ({
+  id: p.id, brand: p.brand, name: p.name, origin: p.origin, reg: p.reg, verified: p.verified,
+  ingredients: [...p.composition.map((c) => `${INGREDIENTS.find((g) => g.id === c.ing)?.name ?? c.ing} ${c.amount}`), ...(p.unreviewed ?? []).map((x) => `${x} (belum dinilai)`)],
+}));
 const FEEDBACK = [
   { id: "F-21", rating: 5, tier: "Milk Supply Insight", text: "Penjelasannya runtut, saya jadi tahu harus perbaiki flange dulu sebelum beli booster.", at: "17 Des 15.02" },
   { id: "F-20", rating: 4, tier: "Booster Match", text: "Hasilnya jelas. Mungkin bisa ditambah contoh jadwal pumping.", at: "17 Des 12.30" },
@@ -279,7 +279,7 @@ export function Admin() {
                   </tr>
                 ))}
               </Table>
-              <p className="mt-3 text-[13.5px] text-ink-soft">Product matching lengkap dikerjakan bersama demo end-to-end.</p>
+              <p className="mt-3 text-[13.5px] text-ink-soft">Produk hanya direkomendasikan bila semua bahan aktifnya sudah dinilai dan tidak ada yang dikecualikan untuk kondisi Mama.</p>
             </>
           )}
 
