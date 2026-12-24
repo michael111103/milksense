@@ -490,7 +490,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                   <p className="font-sans text-[22px] font-medium leading-snug tracking-[-0.02em]">Konselor laktasi forMama bisa menilai pelekatan, ukuran corong, dan menyusun rencana bersama Mama.</p>
                   <p className="mt-2 text-[15px] text-ink-soft">Di klinik, online, atau home care.</p>
                 </div>
-                <a href={WA} target="_blank" rel="noreferrer" className="arrow-btn inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-ink px-6 text-[15.5px] font-medium text-white print:hidden">Konsultasi sekarang →</a>
+                <a href={WA} target="_blank" rel="noreferrer" className="arrow-btn inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-ink px-6 text-[15.5px] font-medium text-white print:hidden">Konsultasi sekarang</a>
               </div>
             </Section>
 
@@ -558,7 +558,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                 <p className="hidden text-[16px] sm:block">Mau hasil seperti ini untuk Mama?</p>
                 <div className="flex w-full gap-2 sm:w-auto">
                   <Link href="/" className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-ink/15 px-5 text-[15px] font-medium sm:flex-none">Tutup</Link>
-                  <Link href="/cek" className="arrow-btn inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-white sm:flex-none">Buat hasil punyaku →</Link>
+                  <Link href="/cek" className="arrow-btn inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-white sm:flex-none">Buat hasil punyaku</Link>
                 </div>
               </div>
             </div>
@@ -570,7 +570,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
           <p className="hidden text-[16px] sm:block">Mau hasil seperti ini untuk Mama?</p>
           <div className="flex w-full gap-2 sm:w-auto">
             <button onClick={onClose} className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-ink/15 bg-white px-5 text-[15px] font-medium sm:flex-none">Tutup</button>
-            <Link href="/cek" className="arrow-btn inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-white sm:flex-none">Buat hasil punyaku →</Link>
+            <Link href="/cek" className="arrow-btn inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-white sm:flex-none">Buat hasil punyaku</Link>
           </div>
         </div>
       )}

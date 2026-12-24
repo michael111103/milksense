@@ -148,7 +148,7 @@ export default function Home() {
           <Steps steps={STEPS as [string, string][]} />
           <div className="mt-14 text-center">
             <Link href="/cek" className="arrow-btn inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-7 text-[16px] font-medium text-white transition hover:bg-[#000000]">
-              Mulai jawab pertanyaan <Arrow />
+              Mulai jawab pertanyaan
             </Link>
           </div>
         </div>
@@ -174,7 +174,7 @@ export default function Home() {
                 ))}
               </ul>
               <Link href="/cek" className="arrow-btn mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-full border border-ink/15 text-[15.5px] font-medium transition hover:border-ink hover:bg-ink hover:text-white">
-                Mulai dari sini <Arrow />
+                Mulai dari sini
               </Link>
             </Reveal>
           ))}
@@ -201,10 +201,10 @@ export default function Home() {
 
           <div className="relative mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/cek" className="arrow-btn inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-white px-7 text-[16px] font-medium text-ink transition hover:-translate-y-0.5 sm:w-auto">
-              Mulai Milk Check <Arrow />
+              Mulai Milk Check
             </Link>
             <Link href="/contoh" className="arrow-btn inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-white/40 px-7 text-[16px] font-medium text-white transition hover:border-white sm:w-auto">
-              Lihat contoh hasil lengkap <Arrow />
+              Lihat contoh hasil lengkap
             </Link>
           </div>
         </div>
@@ -285,7 +285,7 @@ export default function Home() {
                   <span className={`mt-7 inline-flex h-12 items-center justify-center rounded-full border text-[15px] ${hot ? "border-white/20" : "border-ink/10 text-ink-soft"}`}>Segera hadir</span>
                 ) : (
                   <Link href="/cek" className={`arrow-btn mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15.5px] font-medium transition ${hot ? "bg-coral text-white hover:bg-coral-deep" : "border border-ink/15 hover:border-ink hover:bg-ink hover:text-white"}`}>
-                    {t.price === 0 ? "Mulai gratis" : `Mulai dari Milk Check`} <Arrow />
+                    {t.price === 0 ? "Mulai gratis" : `Mulai dari Milk Check`}
                   </Link>
                 )}
               </Reveal>
@@ -305,7 +305,7 @@ export default function Home() {
               <span className="text-[15px] font-medium">Tim forMama</span>
             </div>
             <p className="mt-5 font-sans text-[21px] leading-snug tracking-[-0.015em]">Ragu harus mulai dari mana? Tanya langsung ke tim forMama.</p>
-            <a href={WA} target="_blank" rel="noreferrer" className="arrow-btn mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-ink">Chat di WhatsApp <Arrow /></a>
+            <a href={WA} target="_blank" rel="noreferrer" className="arrow-btn mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-ink">Chat di WhatsApp</a>
           </div>
         </Reveal>
         <Reveal delay={120} className="space-y-3">
@@ -330,7 +330,7 @@ export default function Home() {
           <h2 className="relative mx-auto max-w-[820px] font-sans text-[38px] font-medium leading-[1.04] tracking-[-0.04em] md:text-[64px]">Berhenti menebak. Mulai dari penyebab yang tepat.</h2>
           <p className="relative mx-auto mt-5 max-w-[520px] text-[17px] text-ink/75">Cek keamanan dan arahan awal gratis, sekitar 3 menit.</p>
           <Link href="/cek" className="arrow-btn relative mt-8 inline-flex h-[56px] items-center gap-2.5 rounded-full bg-ink px-8 text-[17px] font-medium text-white shadow-[0_18px_40px_-14px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5">
-            Mulai Milk Check gratis <Arrow />
+            Mulai Milk Check gratis
           </Link>
         </Reveal>
       </section>
