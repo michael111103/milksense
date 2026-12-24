@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Pahami kemungkinan penyebab ASI terasa kurang sebelum memilih ASI booster. Dikurasi tim klinis forMama.",
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#FBF7F2", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#F4F6F9", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

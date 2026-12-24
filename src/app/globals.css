@@ -1,5 +1,4 @@
-@import "@fontsource-variable/jost";
-@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @tailwind base;
 @tailwind components;
@@ -7,17 +6,23 @@
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-milk text-ink font-sans antialiased; }
-  h1, h2, h3 { @apply font-serif; font-variation-settings: "SOFT" 60, "WONK" 0; letter-spacing: -0.01em; }
-  :focus-visible { outline: 2px solid #E97161; outline-offset: 3px; border-radius: 6px; }
+  body { @apply bg-milk text-ink font-sans antialiased; font-feature-settings: "ss01", "cv11"; }
+  /* Cahaya lembut di belakang semua halaman: aprikot, biru susu, teal. Membuat kaca pada tombol terlihat hidup. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(42vw 42vw at 92% -6%, rgba(255,159,122,.20), transparent 70%),
+      radial-gradient(48vw 48vw at -8% 18%, rgba(143,182,227,.22), transparent 70%),
+      radial-gradient(40vw 40vw at 70% 110%, rgba(18,124,122,.12), transparent 70%); }
+  h1, h2, h3 { @apply font-serif; font-weight: 700; letter-spacing: -0.035em; }
+  :focus-visible { outline: 2px solid #127C7A; outline-offset: 3px; border-radius: 6px; }
   ::selection { @apply bg-coral-soft; }
 }
 
 @layer components {
   .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[16px] font-medium transition duration-200 disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-primary { @apply btn bg-coral text-white hover:bg-coral-deep; }
-  .btn-ghost { @apply btn border border-ink/15 bg-white text-ink hover:border-coral hover:text-coral-deep; }
-  .card { @apply rounded-[22px] border border-ink/10 bg-white; }
+  .btn-primary { @apply btn glass-teal text-white; }
+  .btn-ghost { @apply btn glass-clear text-ink; }
+  .card { @apply rounded-[22px] border border-white/80 bg-white/75 backdrop-blur-xl; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 10px 30px -18px rgba(19,26,46,.25); }
   .chip { @apply inline-flex items-center rounded-full px-3 py-1 text-[13px] font-medium; }
 }
 
@@ -51,7 +56,7 @@
 .float { animation: float 6s ease-in-out infinite; }
 @keyframes float { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-12px) rotate(var(--r,0deg)); } }
 
-.milk-text { background: linear-gradient(100deg,#E9705F 0%,#F08BA6 35%,#B795E8 65%,#E9705F 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 9s ease-in-out infinite; }
+.milk-text { color: inherit; }
 @keyframes sheen { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
 .pop { animation: pop .55s cubic-bezier(.2,.8,.2,1.2) both; }
@@ -72,7 +77,7 @@
 .glow-card { position: relative; }
 .glow-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: radial-gradient(400px circle at var(--gx,50%) var(--gy,0%), rgba(255,190,170,.55), transparent 45%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 
-.cta-mesh { background: linear-gradient(120deg,#FFB89A,#F7A8C0,#CDB9F5,#BFE6D2,#FFE3A3,#FFB89A); background-size: 400% 400%; animation: mesh 18s ease infinite; }
+.cta-mesh { background: linear-gradient(120deg,#FFC4A8,#FFB596,#B9D3EF,#BFE6D2,#FFE3A3,#FFC4A8); background-size: 400% 400%; animation: mesh 18s ease infinite; }
 @keyframes mesh { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
 details > summary { list-style: none; }
@@ -96,3 +101,20 @@ details[open] .chev { transform: rotate(45deg); }
   .report, .report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .report .blob { filter: blur(40px); animation: none; }
 }
+
+/* ---------- Liquid glass ---------- */
+.glass-teal, .glass-ink, .glass-clear { position: relative; isolation: isolate; overflow: hidden; -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, filter .2s; }
+.glass-teal::before, .glass-ink::before, .glass-clear::before { content: ""; position: absolute; inset: 1px 1px 52% 1px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); opacity: .55; pointer-events: none; z-index: -1; }
+.glass-teal::after, .glass-ink::after, .glass-clear::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 50% 120%, rgba(255,255,255,.35), transparent 60%); opacity: .5; pointer-events: none; z-index: -1; }
+.glass-teal { background: linear-gradient(180deg, rgba(31,150,146,.92), rgba(11,92,91,.94)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 1px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.16), 0 12px 28px -12px rgba(11,92,91,.7); }
+.glass-ink { background: linear-gradient(180deg, rgba(43,54,84,.92), rgba(19,26,46,.95)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 1px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.1), 0 12px 28px -12px rgba(19,26,46,.65); }
+.glass-clear { background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(19,26,46,.06), 0 8px 24px -14px rgba(19,26,46,.35); }
+@media (hover: hover) {
+  .glass-teal:hover, .glass-ink:hover, .glass-clear:hover { transform: translateY(-1px); filter: brightness(1.04); }
+}
+.glass-teal:active, .glass-ink:active, .glass-clear:active { transform: translateY(0) scale(.985); }
+/* Tombol utama yang ditulis langsung dengan warna juga ikut berkaca */
+:is(a, button).bg-coral:not(.glass-off) { background-image: linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(0,0,0,.18), 0 10px 24px -12px rgba(11,92,91,.65); }
+:is(a, button).bg-ink:not(.glass-off) { background-image: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.18)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 1px rgba(0,0,0,.25), 0 10px 24px -12px rgba(19,26,46,.6); }
+:is(a, button).bg-white.rounded-full:not(.glass-off) { background-color: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); box-shadow: inset 0 1px 0 #fff, 0 6px 18px -12px rgba(19,26,46,.35); }
+.glass-chip { border-radius: 20px; background: linear-gradient(180deg, rgba(22,48,62,.62), rgba(14,28,44,.72)); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 24px 50px -24px rgba(0,0,0,.55); }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Panggung hero: latar gradasi susu hangat yang bergerak pelan, dan isi yang sedikit miring mengikuti kursor (desktop). */
+/** Panggung hero: laguna teal ke biru malam dengan cahaya lembut, kartu kaca mengambang, isi sedikit miring mengikuti kursor (desktop). */
 export function Stage({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -36,14 +36,12 @@ export function Stage({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="stage relative isolate overflow-hidden rounded-[28px] md:rounded-[40px]">
-      <div className="absolute inset-0 -z-10 bg-[#FFE9DC]" aria-hidden>
-        <span className="blob left-[-10%] top-[-20%] h-[70%] w-[55%] bg-[#FFB89A] [animation-duration:19s]" />
-        <span className="blob right-[-12%] top-[-10%] h-[65%] w-[50%] bg-[#F7A8C0] [animation-delay:-6s] [animation-duration:23s]" />
-        <span className="blob bottom-[-25%] left-[18%] h-[70%] w-[45%] bg-[#FFE3A3] [animation-delay:-11s] [animation-duration:21s]" />
-        <span className="blob bottom-[-20%] right-[8%] h-[60%] w-[40%] bg-[#CDB9F5] [animation-delay:-3s] [animation-duration:25s]" />
-        <span className="blob left-[38%] top-[25%] h-[45%] w-[30%] bg-[#BFE6D2] [animation-delay:-8s] [animation-duration:17s]" />
-        <span className="absolute inset-0 bg-[radial-gradient(600px_circle_at_var(--mx,50%)_var(--my,40%),rgba(255,255,255,0.55),transparent_60%)] transition-[background] duration-300" />
-        <span className="grain absolute inset-0 opacity-[0.18] mix-blend-overlay" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(160deg,#0E5E5D_0%,#0F3B4A_55%,#131A2E_100%)]" aria-hidden>
+        <span className="blob left-[-12%] top-[-25%] h-[75%] w-[55%] bg-[#2A9592] opacity-70 [animation-duration:19s]" />
+        <span className="blob right-[-14%] top-[-18%] h-[70%] w-[50%] bg-[#FF9F7A] opacity-45 [animation-delay:-6s] [animation-duration:23s]" />
+        <span className="blob bottom-[-30%] left-[20%] h-[70%] w-[50%] bg-[#8FB6E3] opacity-40 [animation-delay:-11s] [animation-duration:21s]" />
+        <span className="absolute inset-0 bg-[radial-gradient(600px_circle_at_var(--mx,50%)_var(--my,40%),rgba(255,255,255,0.16),transparent_60%)] transition-[background] duration-300" />
+        <span className="grain absolute inset-0 opacity-[0.14] mix-blend-overlay" />
       </div>
       <div className="stage-tilt">{children}</div>
     </div>

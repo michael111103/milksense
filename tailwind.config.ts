@@ -1,24 +1,25 @@
 import type { Config } from "tailwindcss";
 
-/** MilkSense by forMama: palet susu hangat + coral forMama. */
+/** MilkSense: putih susu yang sejuk, tinta biru tua, teal laguna, aksen aprikot. Tombol liquid glass. */
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {
-        milk: "#FBF7F2",
-        cream: "#F3ECE3",
-        ink: { DEFAULT: "#1B171D", soft: "#625A68" },
-        coral: { DEFAULT: "#E97161", deep: "#C9564A", soft: "#F7D5D1", wash: "#FCEDEA" },
+        milk: "#F4F6F9",
+        cream: "#E8EDF3",
+        ink: { DEFAULT: "#131A2E", soft: "#586079" },
+        coral: { DEFAULT: "#127C7A", deep: "#0B5C5B", soft: "#BFE3DF", wash: "#E7F4F2" },
+        apricot: { DEFAULT: "#FF9F7A", soft: "#FFD9C7", wash: "#FFF1EA" },
         sage: { DEFAULT: "#D5D8C7", deep: "#5F6B4E" },
-        sky: { DEFAULT: "#DFE9EB", deep: "#3F6670" },
+        sky: { DEFAULT: "#DCE8F5", deep: "#2F5D8C" },
         alert: { DEFAULT: "#A8382B", wash: "#FBE7E3" },
         amber: { DEFAULT: "#8A5A12", wash: "#FBF0DC" },
       },
       fontFamily: {
-        sans: ['"Jost Variable"', "Jost", "system-ui", "sans-serif"],
-        serif: ['"Fraunces Variable"', "Fraunces", "Georgia", "serif"],
+        sans: ['"Plus Jakarta Sans Variable"', "system-ui", "sans-serif"],
+        serif: ['"Plus Jakarta Sans Variable"', "system-ui", "sans-serif"],
       },
       maxWidth: { app: "560px" },
     },

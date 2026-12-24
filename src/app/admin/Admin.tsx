@@ -409,7 +409,7 @@ export function Admin() {
           <div className="pop rounded-full bg-ink px-5 py-3 text-center text-[14.5px] text-white shadow-lg">{toast}</div>
         </div>
       )}
-      <style>{`.inp{width:100%;border:1px solid rgba(233,113,97,.3);border-radius:16px;padding:10px 14px;font-size:15px;background:#fff}.inp:focus{outline:none;border-color:#E97161;box-shadow:0 0 0 4px #FCEDEA}`}</style>
+      <style>{`.inp{width:100%;border:1px solid rgba(233,113,97,.3);border-radius:16px;padding:10px 14px;font-size:15px;background:#fff}.inp:focus{outline:none;border-color:#127C7A;box-shadow:0 0 0 4px #E7F4F2}`}</style>
     </div>
   );
 }

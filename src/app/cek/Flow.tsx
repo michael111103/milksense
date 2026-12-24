@@ -460,7 +460,7 @@ function Checkout({ s, onClose, onPay }: { s: Session; onClose: () => void; onPa
           <button
             onClick={() => (all ? onPay() : setWarn(true))}
             className={`arrow-btn mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[16.5px] font-semibold transition ${
-              all ? "bg-gradient-to-b from-[#F58A78] to-[#E4604E] text-white shadow-[0_12px_26px_-12px_rgba(228,96,78,0.8)] hover:brightness-105" : "bg-ink/[0.08] text-ink/45"
+              all ? "bg-gradient-to-b from-[#2A9592] to-[#127C7A] text-white shadow-[0_12px_26px_-12px_rgba(228,96,78,0.8)] hover:brightness-105" : "bg-ink/[0.08] text-ink/45"
             }`}
           >
             {paidAlreadyLabel(s)}

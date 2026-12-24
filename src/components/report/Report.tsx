@@ -259,11 +259,11 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
             {/* 1. RINGKASAN */}
             <Section id="inti">
               <div className="relative isolate overflow-hidden rounded-[28px] p-5 md:p-9">
-                <div className="absolute inset-0 -z-10 bg-[#FFE9DC] print:bg-[linear-gradient(120deg,#FFC9B0,#F9C0D2_55%,#E2D4F7)]" aria-hidden>
-                  <span className="blob print:hidden left-[-15%] top-[-25%] h-[70%] w-[60%] bg-[#FFB89A]" />
-                  <span className="blob print:hidden right-[-15%] top-[-15%] h-[70%] w-[55%] bg-[#F7A8C0] [animation-delay:-6s]" />
+                <div className="absolute inset-0 -z-10 bg-[#FFEFE6] print:bg-[linear-gradient(120deg,#FFD0B8,#FFD2BE_55%,#D3E3F4)]" aria-hidden>
+                  <span className="blob print:hidden left-[-15%] top-[-25%] h-[70%] w-[60%] bg-[#FFC4A8]" />
+                  <span className="blob print:hidden right-[-15%] top-[-15%] h-[70%] w-[55%] bg-[#FFB596] [animation-delay:-6s]" />
                   <span className="blob print:hidden bottom-[-30%] left-[20%] h-[70%] w-[50%] bg-[#FFE3A3] [animation-delay:-11s]" />
-                  <span className="blob print:hidden bottom-[-25%] right-[0%] h-[60%] w-[45%] bg-[#CDB9F5] [animation-delay:-3s]" />
+                  <span className="blob print:hidden bottom-[-25%] right-[0%] h-[60%] w-[45%] bg-[#B9D3EF] [animation-delay:-3s]" />
                 </div>
                 <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/80 px-4 py-2 text-[13.5px] backdrop-blur">
                   {facts.method && <b className="font-medium text-[#2F7A64]">{facts.method}</b>}
@@ -303,7 +303,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
 
             {safe && (
               <Section id="fokus">
-                <div className="rounded-[26px] bg-[#141115] p-5 text-white md:p-7">
+                <div className="rounded-[26px] bg-[#0F1A2B] p-5 text-white md:p-7">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-[18px] font-medium">Fokus minggu ini <span className="ml-2 text-[14px] font-normal text-white/50">{Math.min(3, steps.length)} langkah · 7 hari</span></p>
                     {can("advanced") && <button onClick={() => go("langkah")} className="text-[14px] text-white/80 hover:text-white print:hidden">Lihat semua →</button>}
@@ -315,7 +315,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                         <div key={x.t} className={`rounded-2xl p-4 ring-1 ring-white/10 ${open ? "bg-white/[0.04]" : "bg-white/[0.02]"}`}>
                           <div className="flex items-center justify-between">
                             <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/10 text-[13px]">{i + 1}</span>
-                            <span className={`text-[13px] ${x.level === "Mudah" ? "text-[#F7A8C0]" : "text-[#FFD37A]"}`}>{x.level}</span>
+                            <span className={`text-[13px] ${x.level === "Mudah" ? "text-[#FFB596]" : "text-[#FFD37A]"}`}>{x.level}</span>
                           </div>
                           <p className={`mt-4 text-[15.5px] leading-snug ${open ? "" : "select-none blur-[5px]"}`}>{x.t}</p>
                         </div>
@@ -386,7 +386,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                               <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] ${i === 0 ? "bg-coral text-white" : "bg-ink/[0.06] text-ink-soft"}`}>{i === 0 ? "Prioritas" : `#${i + 1}`}</span>
                             </div>
                             <div className="mt-2 h-3 overflow-hidden rounded-full bg-ink/[0.06]">
-                              <Bar w={w} className="bg-gradient-to-r from-[#F28B78] to-[#F7A8C0]" delay={i * 150} />
+                              <Bar w={w} className="bg-gradient-to-r from-[#2A9592] to-[#FFB596]" delay={i * 150} />
                             </div>
                             <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">{f.detail}</p>
                           </div>
@@ -582,7 +582,7 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
 function Section({ id, chip, title, locked, children }: { id: string; chip?: string; title?: string; locked?: Tier; children: React.ReactNode }) {
   return (
     <section id={id} className={`scroll-mt-6 print:break-inside-avoid print:pt-6 ${id === "inti" ? "pt-0" : "pt-12"}`}>
-      {chip && <span className={`mb-4 inline-block rounded-full border px-3.5 py-1 text-[13px] font-medium tracking-[0.06em] ${chip.includes("Rekomendasi") ? "border-coral/50 text-coral-deep" : chip.includes("Tindak") ? "border-[#9C7BE0]/50 text-[#6A4BB0]" : "border-[#3FA58A]/50 text-[#2F7A64]"}`}>{chip.toUpperCase()}</span>}
+      {chip && <span className={`mb-4 inline-block rounded-full border px-3.5 py-1 text-[13px] font-medium tracking-[0.06em] ${chip.includes("Rekomendasi") ? "border-coral/50 text-coral-deep" : chip.includes("Tindak") ? "border-[#5E8FC7]/50 text-[#2F5D8C]" : "border-[#3FA58A]/50 text-[#2F7A64]"}`}>{chip.toUpperCase()}</span>}
       {title && <h2 className="mb-5 font-sans text-[28px] font-medium leading-[1.1] tracking-[-0.03em] md:text-[40px]">{title}</h2>}
       {locked ? <Locked need={locked}>{children}</Locked> : children}
     </section>
@@ -793,7 +793,7 @@ function Timeline({ steps }: { steps: { t: string }[] }) {
     <ol className="relative space-y-4 pl-8 before:absolute before:bottom-4 before:left-[13px] before:top-4 before:w-[2px] before:bg-ink/10">
       {items.map(([d, t], i) => (
         <li key={d} className="relative">
-          <span className={`absolute -left-8 top-3 grid h-7 w-7 place-items-center rounded-full text-[11px] font-medium ${i === 3 ? "bg-[#9C7BE0] text-white" : "bg-white text-ink ring-2 ring-[#3FA58A]"}`}>{i + 1}</span>
+          <span className={`absolute -left-8 top-3 grid h-7 w-7 place-items-center rounded-full text-[11px] font-medium ${i === 3 ? "bg-[#5E8FC7] text-white" : "bg-white text-ink ring-2 ring-[#3FA58A]"}`}>{i + 1}</span>
           <div className="rounded-[18px] border border-ink/[0.08] p-4">
             <p className="text-[12.5px] tracking-[0.06em] text-ink-soft">{d.toUpperCase()}</p>
             <p className="mt-1 text-[15.5px]">{t}</p>

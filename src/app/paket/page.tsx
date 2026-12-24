@@ -57,7 +57,7 @@ export default function Paket() {
               <ul className="mt-5 flex-1 space-y-2 text-[14.5px] leading-snug">
                 {t.features.map((f) => (
                   <li key={f} className="flex gap-2">
-                    <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${hot ? "bg-[#F7A8C0]" : "bg-coral"}`} />
+                    <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${hot ? "bg-[#FFB596]" : "bg-coral"}`} />
                     {f}
                   </li>
                 ))}

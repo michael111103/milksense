@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Tetes susu: motif MilkSense (dipakai di logo dan penanda progres). */
-export function Drop({ className = "", fill = "#E97161", level = 1 }: { className?: string; fill?: string; level?: number }) {
+export function Drop({ className = "", fill = "#127C7A", level = 1 }: { className?: string; fill?: string; level?: number }) {
   const id = `d${Math.round(level * 100)}`;
   return (
     <svg viewBox="0 0 24 30" className={className} aria-hidden>

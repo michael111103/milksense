@@ -22,8 +22,8 @@ const STEPS = [
 ];
 
 const PERSONAS = [
-  { tag: "Menyusu langsung", t: "Si kecil menyusu, tapi rasanya belum cukup", d: "Kami melihat frekuensi, pelekatan, rasa nyeri, dan tanda si kecil menelan.", get: ["Penilaian sesi menyusu", "Kapan perlu konselor laktasi"], tone: "bg-[#FFE1D3] text-[#9A3D2E]" },
-  { tag: "Pumping", t: "Sudah rajin pumping, hasilnya segitu-segitu saja", d: "Jadwal, ukuran corong, kenyamanan, dan jenis pompa ikut diperiksa.", get: ["Cek ukuran corong", "Pola pumping yang realistis"], tone: "bg-[#EADFFB] text-[#5B3E99]" },
+  { tag: "Menyusu langsung", t: "Si kecil menyusu, tapi rasanya belum cukup", d: "Kami melihat frekuensi, pelekatan, rasa nyeri, dan tanda si kecil menelan.", get: ["Penilaian sesi menyusu", "Kapan perlu konselor laktasi"], tone: "bg-[#FFE8DC] text-[#9A3D2E]" },
+  { tag: "Pumping", t: "Sudah rajin pumping, hasilnya segitu-segitu saja", d: "Jadwal, ukuran corong, kenyamanan, dan jenis pompa ikut diperiksa.", get: ["Cek ukuran corong", "Pola pumping yang realistis"], tone: "bg-[#DCE8F5] text-[#5B3E99]" },
   { tag: "Kombinasi", t: "Menyusu dan pumping, apalagi setelah kembali kerja", d: "Dua cara dinilai bersama supaya rencananya masuk akal untuk hari Mama.", get: ["Rencana menyusu & pumping", "Prioritas yang jelas"], tone: "bg-[#DCF0E4] text-[#2F6A49]" },
 ];
 
@@ -54,17 +54,17 @@ export default function Home() {
       {/* HERO */}
       <section className="relative px-5 pt-14 md:pt-20">
         <div className="mx-auto max-w-[980px] text-center">
-          <h1 className="rise font-sans text-[42px] font-medium leading-[1.02] tracking-[-0.045em] sm:text-[58px] md:text-[80px]">
+          <h1 className="rise font-sans text-[40px] font-semibold leading-[1.03] tracking-[-0.04em] sm:text-[56px] md:text-[76px]">
             Pahami kenapa <span className="milk-text">ASI terasa kurang</span>, sebelum beli booster.
           </h1>
           <p className="rise mx-auto mt-6 max-w-[620px] text-[17px] leading-relaxed text-ink-soft md:text-[19px]" style={{ animationDelay: "90ms" }}>
             MilkSense menanyakan cara Mama menyusui atau pumping, lalu menyusun kemungkinan penyebab, langkah yang bisa dicoba, dan bahan aktif yang aman untuk kondisi Mama.
           </p>
           <div className="rise mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center" style={{ animationDelay: "170ms" }}>
-            <Link href="/cek" className="arrow-btn inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-ink px-7 sm:w-auto text-[16.5px] font-medium text-white shadow-[0_14px_30px_-12px_rgba(46,39,51,0.7)] transition hover:-translate-y-0.5 hover:bg-[#000000]">
+            <Link href="/cek" className="arrow-btn glass-teal inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full px-7 text-[16.5px] font-medium text-white sm:w-auto">
               Mulai Milk Check gratis <Arrow />
             </Link>
-            <a href="/contoh" className="inline-flex h-[54px] w-full items-center justify-center rounded-full sm:w-auto border border-ink/15 bg-white/70 px-7 text-[16.5px] font-medium backdrop-blur transition hover:border-ink/30">
+            <a href="/contoh" className="glass-clear inline-flex h-[54px] w-full items-center justify-center rounded-full px-7 text-[16.5px] font-medium sm:w-auto">
               Lihat contoh hasil
             </a>
           </div>
@@ -89,8 +89,17 @@ export default function Home() {
           <Stage>
             <div className="px-[8%] pt-[4.5%]">
               {/* laptop berisi tampilan asli halaman hasil */}
-              <div className="mx-auto max-w-[740px] [transform:translateZ(30px)]">
-                <div className="rounded-t-[14px] bg-[#1C181F] p-[1.4%] pb-0 shadow-[0_40px_80px_-30px_rgba(60,30,40,0.55)] ring-1 ring-black/40 md:rounded-t-[22px]">
+              <div className="relative mx-auto max-w-[740px] [transform:translateZ(30px)]">
+                <div className="glass-chip float absolute -left-[13%] top-[18%] z-10 hidden w-[200px] p-4 lg:block" aria-hidden>
+                  <p className="flex items-center gap-2 text-[12.5px] text-white/75"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#7FE0C2]/25 text-[#9BF0D3]"><svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8" /></svg></span>Cek tanda bahaya</p>
+                  <p className="mt-1.5 text-[15px] font-semibold leading-snug text-white">Aman untuk lanjut</p>
+                </div>
+                <div className="glass-chip float absolute -right-[14%] top-[44%] z-10 hidden w-[220px] p-4 [animation-delay:-3s] lg:block" aria-hidden>
+                  <p className="text-[12.5px] text-white/75">Faktor paling mungkin</p>
+                  <p className="mt-1 text-[15px] font-semibold leading-snug text-white">Ukuran corong pompa belum pas</p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#9BF0D3] to-[#FFC4A8]" /></div>
+                </div>
+                <div className="rounded-t-[14px] bg-[#10141F] p-[1.4%] pb-0 shadow-[0_40px_80px_-30px_rgba(60,30,40,0.55)] ring-1 ring-black/40 md:rounded-t-[22px]">
                   <div className="mx-auto mb-[0.8%] h-1 w-1 rounded-full bg-white/25" />
                   <div className="overflow-hidden rounded-t-[4px] bg-white md:rounded-t-[8px]">
                     <img
@@ -103,8 +112,8 @@ export default function Home() {
                     />
                   </div>
                 </div>
-                <div className="relative mx-[-6%] h-[10px] rounded-b-[14px] bg-gradient-to-b from-[#D9D3DC] to-[#A79FAB] md:h-[16px] md:rounded-b-[22px]">
-                  <span className="absolute left-1/2 top-0 h-[40%] w-[14%] -translate-x-1/2 rounded-b-lg bg-[#8E8592]" />
+                <div className="relative mx-[-6%] h-[10px] rounded-b-[14px] bg-gradient-to-b from-[#D3D9E3] to-[#8E97A8] md:h-[16px] md:rounded-b-[22px]">
+                  <span className="absolute left-1/2 top-0 h-[40%] w-[14%] -translate-x-1/2 rounded-b-lg bg-[#7A8396]" />
                 </div>
               </div>
             </div>
@@ -136,7 +145,7 @@ export default function Home() {
           </Reveal>
           <Reveal className="relative mt-16">
             <div className="absolute left-[16.6%] right-[16.6%] top-[46px] hidden h-[2px] overflow-hidden rounded-full bg-ink/10 md:block" aria-hidden>
-              <div className="bar-fill h-full bg-gradient-to-r from-coral via-[#F08BA6] to-[#B795E8]" />
+              <div className="bar-fill h-full bg-gradient-to-r from-coral via-[#FF9F7A] to-[#8FB6E3]" />
             </div>
             <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
               {STEPS.map(([t, d], i) => (
@@ -185,9 +194,9 @@ export default function Home() {
 
       {/* SHOWCASE HASIL */}
       <section id="hasil" className="scroll-mt-16 px-3 md:px-5">
-        <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-[#141115] px-5 py-20 text-white md:rounded-[44px] md:px-12 md:py-28">
-          <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#E9705F]/25 blur-[120px]" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-48 -right-40 h-[560px] w-[560px] rounded-full bg-[#9C7BE0]/25 blur-[130px]" aria-hidden />
+        <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-[#0F1A2B] px-5 py-20 text-white md:rounded-[44px] md:px-12 md:py-28">
+          <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#127C7A]/25 blur-[120px]" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-48 -right-40 h-[560px] w-[560px] rounded-full bg-[#5E8FC7]/25 blur-[130px]" aria-hidden />
           <Reveal className="relative mx-auto max-w-[760px] text-center">
             <h2 className={`${H2} text-white`}>Satu hasil yang jelas, dan setiap bagiannya bisa langsung dipakai</h2>
           </Reveal>
@@ -219,12 +228,12 @@ export default function Home() {
         </Reveal>
         <Reveal className="mt-14 grid gap-4 md:grid-cols-3">
           {[
-            { t: "Coba-coba booster", v: "Berminggu-minggu", w: 1, c: "bg-[#F08BA6]", d: "Ganti merek, tunggu hasil, ganti lagi. Penyebab sebenarnya belum tentu tersentuh." },
+            { t: "Coba-coba booster", v: "Berminggu-minggu", w: 1, c: "bg-[#FF9F7A]", d: "Ganti merek, tunggu hasil, ganti lagi. Penyebab sebenarnya belum tentu tersentuh." },
             { t: "Tanya di grup", v: "Jawaban beragam", w: 0.62, c: "bg-[#F3B562]", d: "Banyak saran, tapi tidak melihat kondisi dan riwayat Mama secara utuh." },
             { t: "MilkSense", v: "± 3–20 menit", w: 0.12, c: "bg-[#7FCB9A]", d: "Pertanyaan terarah, aturan klinis forMama, dan hasil yang aman untuk kondisi Mama.", best: true },
           ].map((x) => (
             <div key={x.t} className={`relative rounded-[28px] p-7 ${x.best ? "bg-ink text-white" : "border border-ink/[0.08] bg-white"}`}>
-              {x.best && <span className="absolute -top-3 right-6 rounded-full bg-[#B795E8] px-3 py-1 text-[12.5px] font-medium text-white">Disarankan</span>}
+              {x.best && <span className="absolute -top-3 right-6 rounded-full bg-[#8FB6E3] px-3 py-1 text-[12.5px] font-medium text-white">Disarankan</span>}
               <p className={`text-[15px] ${x.best ? "text-white/70" : "text-ink-soft"}`}>{x.t}</p>
               <p className="mt-1 font-sans text-[26px] font-medium tracking-[-0.025em]">{x.v}</p>
               <div className={`mt-4 h-2.5 overflow-hidden rounded-full ${x.best ? "bg-white/10" : "bg-ink/[0.07]"}`}>
@@ -370,7 +379,7 @@ export default function Home() {
 function StepMark({ n }: { n: number }) {
   const R = 40;
   const C = 2 * Math.PI * R;
-  const color = ["#E9705F", "#E58BAE", "#A98BE6"][n - 1];
+  const color = ["#127C7A", "#FF9F7A", "#A98BE6"][n - 1];
   return (
     <span className="relative mx-auto block h-[92px] w-[92px]">
       <span className="absolute inset-[10px] rounded-full bg-white shadow-[0_14px_30px_-16px_rgba(27,23,29,0.35)]" />
@@ -381,7 +390,7 @@ function StepMark({ n }: { n: number }) {
       <span className="absolute inset-0 grid place-items-center font-sans text-[34px] font-light leading-none tracking-[-0.04em]">{n}</span>
       {(() => {
         const a = ((-90 + 120 * n) * Math.PI) / 180;
-        return <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-[#F7F1EA]" style={{ background: color, left: 46 + R * Math.cos(a), top: 46 + R * Math.sin(a) }} />;
+        return <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-[#EDF1F6]" style={{ background: color, left: 46 + R * Math.cos(a), top: 46 + R * Math.sin(a) }} />;
       })()}
     </span>
   );
@@ -411,7 +420,7 @@ function Person({ n, s, dark = false }: { n: string; s: string; dark?: boolean }
 
 function ShotTile({ title, sub, src, alt, phone = false }: { title: string; sub: string; src: string; alt: string; phone?: boolean }) {
   return (
-    <Reveal className="flex flex-col overflow-hidden rounded-[26px] bg-[#1F1B22] ring-1 ring-white/[0.07]">
+    <Reveal className="flex flex-col overflow-hidden rounded-[26px] bg-[#1B2638] ring-1 ring-white/[0.07]">
       <div className="p-6 pb-0 md:p-8 md:pb-0">
         <h3 className="font-sans text-[21px] font-medium tracking-[-0.015em] md:text-[24px]">{title}</h3>
         <p className="mt-1.5 text-[15px] leading-relaxed text-white/60">{sub}</p>
@@ -426,7 +435,7 @@ function ShotTile({ title, sub, src, alt, phone = false }: { title: string; sub:
             <img src={src} alt={alt} width={1000} height={640} loading="lazy" className="block w-[520px] max-w-none md:w-[560px]" />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#1F1B22]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#1B2638]" />
       </div>
     </Reveal>
   );
@@ -434,14 +443,14 @@ function ShotTile({ title, sub, src, alt, phone = false }: { title: string; sub:
 
 function Check({ light = false }: { light?: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" className={`h-[18px] w-[18px] shrink-0 ${light ? "text-[#F7A8C0]" : "text-coral"}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 20 20" className={`h-[18px] w-[18px] shrink-0 ${light ? "text-[#FFB596]" : "text-coral"}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M4.5 10.5l3.5 3.5 7.5-8" />
     </svg>
   );
 }
 
 function PainIcon({ kind }: { kind: "bottle" | "chat" | "alert" }) {
-  const bg = { bottle: "bg-[#FFE1D3] text-[#C9564A]", chat: "bg-[#EADFFB] text-[#6A4BB0]", alert: "bg-[#FFF0CC] text-[#9A6A10]" }[kind];
+  const bg = { bottle: "bg-[#FFE8DC] text-[#0B5C5B]", chat: "bg-[#DCE8F5] text-[#2F5D8C]", alert: "bg-[#FFF0CC] text-[#9A6A10]" }[kind];
   return (
     <span className={`grid h-14 w-14 place-items-center rounded-2xl transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${bg}`}>
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
