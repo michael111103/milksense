@@ -37,10 +37,13 @@ export function Flow() {
   // Kartu: pertanyaan paket → email → cek terakhir. Email & review baru muncul setelah Mama memilih paket.
   const cards: Card[] = useMemo(() => {
     const c: Card[] = [];
-    for (const q of list) {
+    // email ditanyakan setelah pertanyaan gratis terakhir (akhir cek keamanan), apa pun isi kuesionernya
+    const lastFree = list.reduce((at, q, i) => (q.tier === "free" ? i : at), -1);
+    list.forEach((q, i) => {
       c.push({ kind: "q", q });
-      if (q.id === "rf_mother") c.push({ kind: "email" });
-    }
+      if (i === lastFree) c.push({ kind: "email" });
+    });
+    if (lastFree < 0 && s?.planChosen) c.push({ kind: "email" });
     if (s?.planChosen) c.push({ kind: "review" });
     return c;
   }, [list, s?.planChosen]);
