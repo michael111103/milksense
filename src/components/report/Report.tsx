@@ -279,7 +279,9 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
                     ? "Utamakan pemeriksaan tenaga kesehatan dulu."
                     : r.factors.length
                       ? `Ada ${r.factors.length} hal yang paling mungkin memengaruhi ASI Mama, dan yang pertama bisa diperbaiki minggu ini.`
-                      : "Kebiasaan menyusu Mama sudah sesuai anjuran. Langkah berikutnya: pastikan lewat penilaian langsung."}
+                      : r.counsel.length
+                        ? `Ada ${r.counsel.length} hal yang sebaiknya Mama diskusikan dengan konselor laktasi.`
+                        : "Kebiasaan menyusu Mama sudah sesuai anjuran. Langkah berikutnya: pastikan lewat penilaian langsung."}
                 </h1>
 
                 {!safe ? (
@@ -352,28 +354,28 @@ export function Report({ s, r, sample = false, onClose }: { s: Session; r: Resul
             {/* 2. TEMUAN */}
             <Section id="keamanan" chip="02 Temuan" title="Cek keamanan Mama & si kecil">
               <div className="grid gap-3 md:grid-cols-2">
-                {[
-                  ["Si kecil", s.answers.rf_baby],
-                  ["Mama", s.answers.rf_mother],
-                ].map(([who, ans]) => {
-                  const arr = (Array.isArray(ans) ? ans : ans ? [ans] : []) as string[];
-                  const q = QUESTIONS.find((x) => x.id === (who === "Mama" ? "rf_mother" : "rf_baby"));
-                  const flags = arr.filter((v) => v !== "none");
-                  return (
-                    <div key={who as string} className={`rounded-[22px] p-5 ${flags.length ? "bg-amber-wash" : "bg-[#F0F8F4]"}`}>
-                      <p className="flex items-center gap-2 text-[15px] font-medium">
-                        <span className={`grid h-6 w-6 place-items-center rounded-full text-[12px] text-white ${flags.length ? "bg-amber" : "bg-[#3FA58A]"}`}>{flags.length ? "!" : "✓"}</span>
-                        {who as string}
-                      </p>
-                      <p className="mt-2 text-[15px] leading-relaxed">
-                        {flags.length ? flags.map((v) => q?.options.find((o) => o.v === v)?.label ?? v).join("; ") : "Tidak ada tanda bahaya dari jawaban Mama."}
-                      </p>
-                      {flags.map((v) => q?.options.find((o) => o.v === v)?.advice).filter(Boolean).map((t) => (
-                        <p key={t} className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#6B4510]">{t}</p>
-                      ))}
-                    </div>
-                  );
-                })}
+                <div className={`rounded-[22px] p-5 ${r.triage.reasons.length ? "bg-amber-wash" : "bg-[#F0F8F4]"}`}>
+                  <p className="flex items-center gap-2 text-[15px] font-medium">
+                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[12px] text-white ${r.triage.reasons.length ? "bg-amber" : "bg-[#3FA58A]"}`}>{r.triage.reasons.length ? "!" : "✓"}</span>
+                    Tanda bahaya
+                  </p>
+                  <p className="mt-2 text-[15px] leading-relaxed">{r.triage.reasons.length ? r.triage.reasons.join("; ") : "Tidak ada tanda bahaya dari jawaban Mama."}</p>
+                  {r.triage.advice.map((t) => <p key={t} className="mt-2 text-[14.5px] font-medium leading-relaxed text-[#6B4510]">{t}</p>)}
+                </div>
+                <div className={`rounded-[22px] p-5 ${r.counsel.length ? "bg-sky" : "bg-[#F0F8F4]"}`}>
+                  <p className="flex items-center gap-2 text-[15px] font-medium">
+                    <span className={`grid h-6 w-6 place-items-center rounded-full text-[12px] text-white ${r.counsel.length ? "bg-sky-deep" : "bg-[#3FA58A]"}`}>{r.counsel.length ? "i" : "✓"}</span>
+                    Perlu didiskusikan dengan konselor
+                  </p>
+                  {r.counsel.length ? (
+                    <ul className="mt-2 space-y-1 text-[15px] leading-relaxed">{r.counsel.map((x) => <li key={x}>• {x}</li>)}</ul>
+                  ) : (
+                    <p className="mt-2 text-[15px] leading-relaxed">Tidak ada hal yang perlu didiskusikan khusus dari jawaban Mama.</p>
+                  )}
+                  {r.counsel.length > 0 && (
+                    <a href={"https://wa.me/6288297714426?text=" + encodeURIComponent("Halo forMama, saya ingin konsultasi setelah mengisi MilkSense.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-white print:hidden">Konsultasi dengan konselor forMama</a>
+                  )}
+                </div>
               </div>
               <p className="mt-3 text-[14px] text-ink-soft">Cek keamanan selalu gratis dan selalu dijalankan lebih dulu. Bila ada tanda bahaya, rekomendasi booster dihentikan.</p>
             </Section>
@@ -876,8 +878,9 @@ function useFacts(s: Session) {
     const list = activeQuestions(s.tier, s.answers);
     const done = list.filter((q) => s.answers[q.id] !== undefined).length;
     const all = activeQuestions("advanced", s.answers).length;
+    const mq = list.find((q) => (q.id === "method" || q.id.startsWith("method_")) && typeof s.answers[q.id] === "string");
     return {
-      method: label("method")?.replace(/ \(.*\)/, ""),
+      method: (mq ? label(mq.id) : undefined)?.replace(/ \(.*\)/, ""),
       age: label("baby_age"),
       completeness: Math.round((done / Math.max(1, all)) * 100),
     };

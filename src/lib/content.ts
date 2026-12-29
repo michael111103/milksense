@@ -6,6 +6,7 @@
 import { hydrateQuestions, QUESTIONS, type Question } from "./bank";
 import { INGREDIENTS, RULES, type Ingredient, type Rule } from "./knowledge";
 import { PRODUCTS, type Product } from "./products";
+import { COMBOS, type Combo } from "./combos";
 
 export type Referral = { id: string; name: string; kind: string; forWhat: string; phone: string; link: string; hours: string };
 export const REFERRALS: Referral[] = [];
@@ -17,6 +18,8 @@ export type Content = {
   ingredients: Ingredient[];
   products: Product[];
   referrals: Referral[];
+  /** aturan kombinasi jawaban (mis. usia hari × jumlah BAK) */
+  combos?: Combo[];
 };
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -28,6 +31,7 @@ export function snapshot(): Content {
     ingredients: INGREDIENTS,
     products: PRODUCTS,
     referrals: REFERRALS,
+    combos: COMBOS,
   });
 }
 
@@ -45,6 +49,7 @@ export function applyContent(c: Partial<Content>) {
   swap(INGREDIENTS, d.ingredients);
   swap(PRODUCTS, d.products);
   swap(REFERRALS, d.referrals);
+  swap(COMBOS, d.combos ?? []);
 }
 
 export const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";

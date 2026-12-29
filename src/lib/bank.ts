@@ -5,7 +5,7 @@
  */
 export type Tier = "free" | "basic" | "advanced";
 export type Module = string;
-export type Opt = { v: string; label: string; flag?: string; hint?: string; /** arahan khusus bila opsi tanda bahaya ini dipilih */ advice?: string };
+export type Opt = { v: string; label: string; flag?: string; hint?: string; /** arahan khusus bila opsi tanda bahaya ini dipilih */ advice?: string; /** kalimat ringkas untuk halaman hasil, bila label tidak jelas berdiri sendiri */ note?: string };
 /** percabangan dalam bentuk data: tampil bila jawaban pertanyaan `q` termasuk salah satu `in` */
 export type Cond = { q: string; in: string[] };
 export type Question = {
@@ -18,8 +18,8 @@ export type Question = {
   optional?: boolean;
   placeholder?: string;
   options: Opt[];
-  /** percabangan (data, bisa diedit di admin) */
-  cond?: Cond | null;
+  /** percabangan (data, bisa diedit di admin). Array = semua syarat harus terpenuhi. */
+  cond?: Cond | Cond[] | null;
   /** tampil bila kondisi ini terpenuhi (diturunkan dari cond) */
   when?: (a: Answers) => boolean;
   /** paket minimal yang menanyakan pertanyaan ini */
@@ -28,10 +28,11 @@ export type Question = {
 };
 export type Answers = Record<string, string | string[]>;
 
-export const condFn = (c: Cond) => (a: Answers) => {
+const condOne = (c: Cond, a: Answers) => {
   const v = a[c.q];
   return (Array.isArray(v) ? v : v ? [v] : []).some((x) => c.in.includes(x));
 };
+export const condFn = (c: Cond | Cond[]) => (a: Answers) => (Array.isArray(c) ? c : [c]).every((x) => condOne(x, a));
 
 export const MODULE_LABEL: Record<string, string> = {
   onboarding: "Tentang Mama",

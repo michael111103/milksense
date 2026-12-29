@@ -67,16 +67,15 @@ export function Flow() {
   if (!card) return <div className="min-h-[100svh]" />;
 
   const t = triage(s.answers);
-  const safetyDone = s.answers.rf_baby && s.answers.rf_mother;
-  if (safetyDone && t.level !== "ok")
+  if (t.level !== "ok")
     return (
       <SafetyStop
         level={t.level}
         reasons={t.reasons}
+        advice={t.advice}
         onEdit={() => {
           const answers = { ...s.answers };
-          delete answers.rf_baby;
-          delete answers.rf_mother;
+          for (const id of t.qids) delete answers[id];
           update({ ...s, answers, step: -1 });
         }}
         onReset={() => {
@@ -640,7 +639,7 @@ function Consent({ onAgree }: { onAgree: () => void }) {
   );
 }
 
-function SafetyStop({ level, reasons, onEdit, onReset }: { level: "urgent" | "soon"; reasons: string[]; onEdit: () => void; onReset: () => void }) {
+function SafetyStop({ level, reasons, advice, onEdit, onReset }: { level: "urgent" | "soon"; reasons: string[]; advice: string[]; onEdit: () => void; onReset: () => void }) {
   const urgent = level === "urgent";
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-app flex-col px-5 pb-8 pt-5">
@@ -665,6 +664,7 @@ function SafetyStop({ level, reasons, onEdit, onReset }: { level: "urgent" | "so
             </li>
           ))}
         </ul>
+        {advice.map((x) => <p key={x} className="mt-3 text-[15px] font-medium leading-relaxed">{x}</p>)}
       </section>
       <p className="mt-6 text-[15px] leading-relaxed text-ink-soft">
         Demi keamanan, rekomendasi ASI booster tidak kami lanjutkan untuk saat ini. Setelah diperiksa, Mama bisa kembali dan mengulang Milk Check.
@@ -675,7 +675,7 @@ function SafetyStop({ level, reasons, onEdit, onReset }: { level: "urgent" | "so
           Hubungi tim forMama
         </a>
         <Link href="/hasil" className="btn-ghost">Lihat ringkasan</Link>
-        <button onClick={onEdit} className="mt-1 text-[15px] font-medium text-ink-soft underline underline-offset-4 hover:text-ink">Ubah jawaban cek keamanan</button>
+        <button onClick={onEdit} className="mt-1 text-[15px] font-medium text-ink-soft underline underline-offset-4 hover:text-ink">Ubah jawaban tadi</button>
       </div>
     </main>
   );

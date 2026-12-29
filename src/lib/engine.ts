@@ -1,42 +1,50 @@
 import { QUESTIONS, type Answers, type Tier } from "./bank";
 import { INGREDIENTS, RULES, type Ingredient, type Rule } from "./knowledge";
 import { PRODUCTS, type Product } from "./products";
+import { COMBOS, condFn } from "./combos";
 
-/** Kumpulkan semua flag dari jawaban. */
-export function flagsOf(a: Answers): Set<string> {
-  const out = new Set<string>();
+type Hit = { flag: string; label: string; advice?: string; qid: string };
+
+/** Semua tanda dari jawaban aktif: flag per opsi + flag dari kombinasi jawaban. */
+export function hitsOf(a: Answers): Hit[] {
+  const out: Hit[] = [];
   for (const q of QUESTIONS) {
     const v = a[q.id];
     if (!v || (q.when && !q.when(a))) continue; // abaikan jawaban dari cabang yang sudah tidak berlaku
     for (const val of Array.isArray(v) ? v : [v]) {
-      const f = q.options.find((o) => o.v === val)?.flag;
-      if (f) out.add(f);
+      const o = q.options.find((x) => x.v === val);
+      if (o?.flag) out.push({ flag: o.flag, label: o.note || o.label, advice: o.advice, qid: q.id });
     }
+  }
+  for (const c of COMBOS) {
+    if (c.when.length && condFn(c.when)(a)) out.push({ flag: c.flag, label: c.label, advice: c.advice, qid: c.when[c.when.length - 1].q });
   }
   return out;
 }
 
-export type Triage = { level: "urgent" | "soon" | "ok"; reasons: string[] };
+/** Kumpulkan semua flag dari jawaban. */
+export function flagsOf(a: Answers): Set<string> {
+  return new Set(hitsOf(a).map((h) => h.flag));
+}
+
+export type Triage = { level: "urgent" | "soon" | "ok"; reasons: string[]; advice: string[]; qids: string[] };
 
 /** Safety triage deterministik: dijalankan sebelum apa pun, tidak bergantung AI, tidak dipaywall. */
 export function triage(a: Answers): Triage {
-  const reasons: string[] = [];
-  let level: Triage["level"] = "ok";
-  for (const q of QUESTIONS.filter((x) => x.module === "safety")) {
-    const raw = a[q.id];
-    const vals = Array.isArray(raw) ? raw : raw ? [raw] : [];
-    for (const v of vals) {
-      const o = q.options.find((x) => x.v === v);
-      if (o?.flag === "urgent") {
-        level = "urgent";
-        reasons.push(o.label);
-      } else if (o?.flag === "soon") {
-        if (level !== "urgent") level = "soon";
-        reasons.push(o.label);
-      }
-    }
-  }
-  return { level, reasons };
+  const hits = hitsOf(a).filter((h) => h.flag === "urgent" || h.flag === "soon");
+  const level: Triage["level"] = hits.some((h) => h.flag === "urgent") ? "urgent" : hits.length ? "soon" : "ok";
+  const uniq = <T,>(xs: T[]) => [...new Set(xs)];
+  return {
+    level,
+    reasons: uniq(hits.map((h) => h.label)),
+    advice: uniq(hits.map((h) => h.advice).filter(Boolean) as string[]),
+    qids: uniq(hits.map((h) => h.qid)),
+  };
+}
+
+/** Hal yang sebaiknya didiskusikan dengan konselor (flag "counsel"). */
+export function counselOf(a: Answers): string[] {
+  return [...new Set(hitsOf(a).filter((h) => h.flag === "counsel").map((h) => h.label))];
 }
 
 export type Result = {
@@ -46,6 +54,8 @@ export type Result = {
   excluded: { ingredient: Ingredient; reason: string }[];
   matched: Ingredient[];
   needInfo: boolean;
+  /** hal yang perlu didiskusikan dengan konselor */
+  counsel: string[];
   noMatchReason?: string;
   /** produk yang komposisinya lolos pengecekan, beserta bahan yang cocok */
   products: { product: Product; via: string[] }[];
@@ -78,10 +88,8 @@ export function evaluate(a: Answers, tier: Tier): Result {
     if (!matched.length) noMatchReason = "Belum ada bahan aktif yang sesuai dengan kondisi Mama.";
   }
   const pm = matchProducts(matched, excluded);
-  return { tier, triage: t, factors, excluded, matched: matched.slice(0, 3), needInfo, noMatchReason, ...pm, ruleVersion: "rules v0.1 (contoh)" };
+  return { tier, triage: t, factors, excluded, matched: matched.slice(0, 3), needInfo, counsel: counselOf(a), noMatchReason, ...pm, ruleVersion: "rules v0.1 (contoh)" };
 }
-
-const ING = new Map(INGREDIENTS.map((g) => [g.id, g]));
 
 /**
  * Product matching: produk direkomendasikan hanya bila SEMUA bahan aktifnya sudah dinilai,
@@ -92,6 +100,7 @@ export function matchProducts(matched: Ingredient[], excluded: Result["excluded"
   const products: Result["products"] = [];
   const productsExcluded: Result["productsExcluded"] = [];
   if (!matched.length) return { products, productsExcluded };
+  const ING = new Map(INGREDIENTS.map((g) => [g.id, g]));
   const ok = new Set(matched.map((g) => g.id));
   const bad = new Map(excluded.map((x) => [x.ingredient.id, x]));
   for (const p of PRODUCTS) {

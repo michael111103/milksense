@@ -10,7 +10,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { data?: Record<string, unknown>; note?: string } | null;
   const data = body?.data;
   if (!data || !KEYS.every((k) => Array.isArray(data[k]))) return NextResponse.json({ error: "Format konten tidak valid." }, { status: 400 });
-  const clean = Object.fromEntries(KEYS.map((k) => [k, data[k]]));
+  const clean: Record<string, unknown> = Object.fromEntries(KEYS.map((k) => [k, data[k]]));
+  clean.combos = Array.isArray(data.combos) ? data.combos : [];
   if (JSON.stringify(clean).length > 900_000) return NextResponse.json({ error: "Konten terlalu besar." }, { status: 413 });
   try {
     const version = await rpc<number>("ms_save_content", { p_data: clean, p_note: String(body?.note ?? "").slice(0, 300) });

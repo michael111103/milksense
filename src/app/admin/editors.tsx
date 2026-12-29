@@ -122,7 +122,9 @@ export function QuestionEditor({ q, content, onSave, onDelete, onClose }: { q: Q
   const modules = useMemo(() => [...new Set(content.questions.map((x) => x.module))], [content]);
   const idx = content.questions.findIndex((x) => x.id === q.id);
   const earlier = content.questions.filter((x, i) => (idx < 0 || i < idx) && x.id !== q.id && x.type !== "text" && x.options.length);
-  const src = earlier.find((x) => x.id === d.cond?.q);
+  const multi = Array.isArray(d.cond);
+  const single = !multi ? (d.cond as { q: string; in: string[] } | null | undefined) : null;
+  const src = earlier.find((x) => x.id === single?.q);
   const safety = d.module === "safety";
   const save = () => {
     if (!d.prompt.trim()) return alert("Kalimat pertanyaan belum diisi.");
@@ -133,12 +135,14 @@ export function QuestionEditor({ q, content, onSave, onDelete, onClose }: { q: Q
       while (used.has(v)) v += "_2";
       used.add(v);
       const out: Opt = { v, label: o.label.trim() };
+      if (o.note?.trim()) out.note = o.note.trim();
       if (o.flag?.trim()) out.flag = o.flag.trim();
       if (o.hint?.trim()) out.hint = o.hint.trim();
       if (o.advice?.trim()) out.advice = o.advice.trim();
       return out;
     });
-    onSave({ ...d, options, cond: d.cond?.q && d.cond.in.length ? d.cond : null, version: (q.version ?? 0) + (JSON.stringify(d) === JSON.stringify(q) ? 0 : 1) });
+    const cond = Array.isArray(d.cond) ? d.cond : d.cond?.q && d.cond.in.length ? d.cond : null;
+    onSave({ ...d, options, cond, version: (q.version ?? 0) + (JSON.stringify(d) === JSON.stringify(q) ? 0 : 1) });
   };
   return (
     <Modal title={q.prompt ? "Edit pertanyaan" : "Pertanyaan baru"} onClose={onClose} onSave={save} onDelete={onDelete}>
@@ -153,19 +157,30 @@ export function QuestionEditor({ q, content, onSave, onDelete, onClose }: { q: Q
       <Field label="Jenis jawaban">
         <Pick value={d.type} options={[["single", "Pilih satu"], ["multi", "Pilih beberapa"], ["text", "Isian teks"]]} onChange={(type) => set({ type, options: type === "text" ? [] : d.options.length ? d.options : [{ v: "", label: "" }, { v: "", label: "" }] })} />
       </Field>
-      {!safety && (
+      {!safety && multi && (
+        <Field label="Kapan pertanyaan ini muncul" hint="Kondisi gabungan dari beberapa jawaban.">
+          <p className="inp bg-milk text-[14px]">
+            {(d.cond as { q: string; in: string[] }[]).map((c) => {
+              const q = content.questions.find((x) => x.id === c.q);
+              return `${q?.prompt.slice(0, 36) ?? c.q} = ${c.in.map((v) => q?.options.find((o) => o.v === v)?.label ?? v).join(" / ")}`;
+            }).join(" dan ")}
+          </p>
+          <button type="button" onClick={() => set({ cond: null })} className="mt-2 text-[13.5px] font-medium text-coral-deep">Ganti dengan satu kondisi</button>
+        </Field>
+      )}
+      {!safety && !multi && (
         <Field label="Kapan pertanyaan ini muncul" hint="Untuk pertanyaan yang hanya muncul setelah jawaban tertentu.">
           <Pick
-            value={d.cond?.q ?? "__always"}
+            value={single?.q ?? "__always"}
             options={[["__always", "Selalu muncul"], ...earlier.map((x) => [x.id, `Jika: ${x.prompt.slice(0, 60)}`] as [string, string])]}
             onChange={(v) => set({ cond: v === "__always" ? null : { q: v, in: [] } })}
           />
           {src && (
             <div className="mt-2 flex flex-wrap gap-2">
               {src.options.map((o) => {
-                const on = d.cond?.in.includes(o.v);
+                const on = single?.in.includes(o.v);
                 return (
-                  <button key={o.v} type="button" onClick={() => set({ cond: { q: src.id, in: on ? d.cond!.in.filter((x) => x !== o.v) : [...(d.cond?.in ?? []), o.v] } })} className={`rounded-full px-3.5 py-2 text-[13.5px] transition ${on ? "bg-coral text-white" : "border border-coral/25 bg-white hover:bg-coral-wash"}`}>
+                  <button key={o.v} type="button" onClick={() => set({ cond: { q: src.id, in: on ? single!.in.filter((x) => x !== o.v) : [...(single?.in ?? []), o.v] } })} className={`rounded-full px-3.5 py-2 text-[13.5px] transition ${on ? "bg-coral text-white" : "border border-coral/25 bg-white hover:bg-coral-wash"}`}>
                     {on && "✓ "}{o.label}
                   </button>
                 );
@@ -185,9 +200,10 @@ export function QuestionEditor({ q, content, onSave, onDelete, onClose }: { q: Q
                   <input value={o.label} onChange={(e) => setOpt(i, { label: e.target.value })} placeholder={`Pilihan ${i + 1}`} className="inp flex-1" />
                   <button type="button" onClick={() => set({ options: d.options.filter((_, j) => j !== i) })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-white" aria-label="Hapus pilihan"><IClose className="h-4 w-4" /></button>
                 </div>
-                <div className={`mt-2 grid gap-2 ${safety ? "sm:grid-cols-[150px_1fr]" : ""}`}>
+                <div className="mt-2 grid gap-2 sm:grid-cols-[150px_1fr]">
                   <input list="flags-q" value={o.flag ?? ""} onChange={(e) => setOpt(i, { flag: e.target.value })} placeholder="flag (opsional)" className="inp font-mono text-[13px]" />
-                  {safety && <input value={o.advice ?? ""} onChange={(e) => setOpt(i, { advice: e.target.value })} placeholder="Arahan untuk Mama" className="inp" />}
+                  {o.flag ? <input value={o.note ?? ""} onChange={(e) => setOpt(i, { note: e.target.value })} placeholder="Kalimat di halaman hasil (opsional)" className="inp" /> : <span />}
+                  {(safety || o.flag === "urgent" || o.flag === "soon") && <input value={o.advice ?? ""} onChange={(e) => setOpt(i, { advice: e.target.value })} placeholder="Arahan untuk Mama" className="inp sm:col-span-2" />}
                 </div>
               </div>
             ))}

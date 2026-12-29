@@ -576,16 +576,19 @@ function Dashboard({ c, live, dirty, go }: { c: Content; live: number; dirty: bo
   );
 }
 
-function Questions({ c, onEdit, onAdd, onMove }: { c: Content; onEdit: (q: QuestionData) => void; onAdd: () => void; onMove: (id: string, dir: -1 | 1) => void }) {
+function Questions({ c: C, onEdit, onAdd, onMove }: { c: Content; onEdit: (q: QuestionData) => void; onAdd: () => void; onMove: (id: string, dir: -1 | 1) => void }) {
   const [mod, setMod] = useState<string>("all");
   const [q, setQ] = useState("");
-  const mods = useMemo(() => Array.from(new Set(c.questions.map((x) => x.module))), [c]);
-  const list = c.questions.filter((x) => (mod === "all" || x.module === mod) && (!q || (x.prompt + x.id).toLowerCase().includes(q.toLowerCase())));
+  const mods = useMemo(() => Array.from(new Set(C.questions.map((x) => x.module))), [C]);
+  const list = C.questions.filter((x) => (mod === "all" || x.module === mod) && (!q || (x.prompt + x.id).toLowerCase().includes(q.toLowerCase())));
   const canMove = mod === "all" && !q;
   const branch = (x: QuestionData) => {
     if (!x.cond) return "";
-    const src = c.questions.find((y) => y.id === x.cond!.q);
-    return src ? `Muncul jika "${src.prompt.slice(0, 40)}${src.prompt.length > 40 ? "…" : ""}" = ${x.cond.in.map((v) => src.options.find((o) => o.v === v)?.label ?? v).join(" / ")}` : "Bercabang";
+    const parts = (Array.isArray(x.cond) ? x.cond : [x.cond]).map((c) => {
+      const q = C.questions.find((y) => y.id === c.q);
+      return q ? `"${q.prompt.slice(0, 32)}${q.prompt.length > 32 ? "…" : ""}" = ${c.in.map((v) => q.options.find((o) => o.v === v)?.label ?? v).join(" / ")}` : "bercabang";
+    });
+    return `Muncul jika ${parts.join(" dan ")}`;
   };
   return (
     <>
@@ -598,7 +601,7 @@ function Questions({ c, onEdit, onAdd, onMove }: { c: Content; onEdit: (q: Quest
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
           {["all", ...mods].map((m) => (
             <button key={m} onClick={() => setMod(m)} className={`h-10 shrink-0 rounded-full px-4 text-[14px] transition ${mod === m ? "bg-ink text-white" : "border border-coral/20 bg-white hover:bg-coral-wash"}`}>
-              {m === "all" ? `Semua (${c.questions.length})` : moduleLabel(m)}
+              {m === "all" ? `Semua (${C.questions.length})` : moduleLabel(m)}
             </button>
           ))}
         </div>
